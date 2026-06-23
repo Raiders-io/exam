@@ -19,14 +19,26 @@ export default class ExamAuthoringsController {
   {
     const body = request.body()
 
-    const data = {
+    const exam = await Exam.create({
       title: body.title ?? '(null)',
       lessonRelatedId: body.lesson_related_id ?? null,
       userId: body.user_id ?? null,
-      questions: body.questions ?? null
+    })
+
+    // Attach questions with their position and points
+    if (body.questions && Array.isArray(body.questions)) {
+      for (const q of body.questions) {
+        await exam.related('questions').attach({
+          [q.id]: {
+            position: q.position ?? 0,
+            points: q.points ?? 0,
+          }
+        })
+      }
     }
 
-    const exam = await Exam.create(data)
+    // Reload exam with questions
+    await exam.load('questions')
     return exam
   }
 
