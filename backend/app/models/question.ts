@@ -24,11 +24,11 @@ export default class Question extends QuestionSchema
     declare Exam: ManyToMany<typeof Exam>
 
     static randomQuestionType(): string {
-    const types = Object.values(QuestionType)
-    return types[Math.floor(Math.random() * types.length)]
+        const types = Object.values(QuestionType)
+        return types[Math.floor(Math.random() * types.length)]
     }
 
-    
+    static types(): string[] {
+        return Object.values(QuestionType)
+    }
 }
-
-
