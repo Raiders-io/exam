@@ -42,7 +42,7 @@ services:
       POSTGRES_DB: ${DB_DATABASE}
       POSTGRES_PORT: ${DB_PORT}
     volumes:
-      - ./postgresql-data:/var/lib/postgresql
+      - postgresql-data:/var/lib/postgresql
     networks:
       - default-network
     healthcheck:
@@ -60,3 +60,5 @@ networks:
   public-network:
     driver: bridge
     external: true
+volumes:
+  postgresql-data:
