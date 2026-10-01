@@ -12,8 +12,8 @@ echo "Running migrations..."
 node ace migration:run --force
 
 # Seed the database (optional)
-echo "Seeding the database..."
-node ace db:seed
+# echo "Seeding the database..."
+# node ace db:seed
 # Start the server
 echo "Starting the server..."
 exec npm run dev
