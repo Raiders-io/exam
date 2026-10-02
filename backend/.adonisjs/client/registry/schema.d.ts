@@ -71,12 +71,12 @@ export interface Registry {
     methods: ["POST"]
     pattern: '/questions'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/question').createQuestionValidator)>>
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/question').createQuestionValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/questions_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/questions_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/questions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'questions.show': {
@@ -95,12 +95,12 @@ export interface Registry {
     methods: ["PUT","PATCH"]
     pattern: '/questions/:id'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/question').updateQuestionValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/question').updateQuestionValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/questions_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/questions_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/questions_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'questions.destroy': {
@@ -131,12 +131,12 @@ export interface Registry {
     methods: ["POST"]
     pattern: '/exam-authorings'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/exam').createExamValidator)>>
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/exam').createExamValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/exam_authorings_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_authorings_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_authorings_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'exam_authorings.show': {
@@ -191,12 +191,12 @@ export interface Registry {
     methods: ["POST"]
     pattern: '/exam-papers'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/exam_paper').createExamPaperValidator)>>
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/exam_paper').createExamPaperValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/exam_papers_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_papers_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_papers_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'exam_papers.show': {
@@ -215,12 +215,12 @@ export interface Registry {
     methods: ["PUT","PATCH"]
     pattern: '/exam-papers/:id'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/exam_paper').updateExamPaperValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/exam_paper').updateExamPaperValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/exam_papers_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_papers_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_papers_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'exam_papers.destroy': {

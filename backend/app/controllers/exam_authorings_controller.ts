@@ -1,6 +1,7 @@
 import Exam from '#models/exam'
 import Question from '#models/question'
 import type { HttpContext } from '@adonisjs/core/http'
+import { createExamValidator } from '#validators/exam'
 
 export default class ExamAuthoringsController {
   /**
@@ -17,14 +18,11 @@ export default class ExamAuthoringsController {
    */
   async store({ request }: HttpContext) 
   {
-    const body = request.body()
-
-    let { title, lesson_related_id, user_id, questions } = request.only(['title', 'lesson_related_id', 'user_id', 'questions'])
+    const { title, lesson_related_id: lessonRelatedId, questions } = await request.validateUsing(createExamValidator)
 
     const exam = await Exam.create({
-      title: title ?? '(null)',
-      lessonRelatedId: lesson_related_id ?? null,
-      userId: user_id ?? null,
+      title,
+      lessonRelatedId: lessonRelatedId ?? null,
     })
 
     // Attach questions with their position and points
@@ -67,7 +65,7 @@ export default class ExamAuthoringsController {
   /**
    * Handle form submission for the edit action
    */
-  async update({ params, request }: HttpContext) {}
+  /*async update({ params, request }: HttpContext) {}*/
 
   /**
    * Delete record

@@ -1,5 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Question from '#models/question'
+import { createQuestionValidator, updateQuestionValidator } from '#validators/question'
 
 export default class QuestionsController {
   /**
@@ -14,7 +15,7 @@ export default class QuestionsController {
    * Handle form submission for the create action
    */
   async store({ request }: HttpContext) {
-    const body = request.only(['title', 'questionType', 'goodAnswers', 'badAnswers'])
+    const body = await request.validateUsing(createQuestionValidator)
 
     const question = await Question.create({
       title: body.title,
@@ -46,7 +47,7 @@ export default class QuestionsController {
     if (!question)
       return { error: "Question not found" }
 
-    const body = request.only(['title', 'questionType', 'goodAnswers', 'badAnswers'])
+    const body = await request.validateUsing(updateQuestionValidator)
 
     question.title = body.title ?? question.title
     question.questionType = body.questionType ?? question.questionType

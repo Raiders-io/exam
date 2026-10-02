@@ -4,7 +4,8 @@ import ExamPaper from '#models/exam_paper'
 import ExamPaperAnswer from '#models/exam_paper_answer'
 import Exam from '#models/exam'
 import ExamsQuestion from '#models/exams_question'
-import Question from '#models/question'
+import type Question from '#models/question'
+import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
 
 export default class ExamPapersController {
   private async resolveUserId(auth: HttpContext['auth']) {
@@ -45,7 +46,7 @@ export default class ExamPapersController {
       return { error: 'Unauthorized' }
     }
 
-    const { examId } = request.only(['examId'])
+    const { examId } = await request.validateUsing(createExamPaperValidator)
 
     // Verify exam exists
     const exam = await Exam.find(examId)
@@ -131,7 +132,7 @@ export default class ExamPapersController {
       return { error: 'Exam paper not found' }
     }
 
-    const { answers, submit } = request.only(['answers', 'submit'])
+    const { answers, submit } = await request.validateUsing(updateExamPaperValidator)
 
     if (answers && Array.isArray(answers)) {
       for (const answerData of answers) {
@@ -225,9 +226,20 @@ export default class ExamPapersController {
 
     const goodAnswers = question.goodAnswers as string[] || []
 
-    if (questionType === 'MCQ' || questionType === 'TRUE_FALSE') {
-      // For MCQ and TRUE_FALSE, answer should match one of the good answers
-      return goodAnswers.includes(userAnswer.trim())
+    if (questionType === 'MCQ') {
+      let selectedAnswers: string[]
+      try {
+        const parsedAnswer = JSON.parse(userAnswer)
+        selectedAnswers = Array.isArray(parsedAnswer) ? parsedAnswer : [userAnswer]
+      } catch {
+        selectedAnswers = [userAnswer]
+      }
+
+      const normalizedGoodAnswers = goodAnswers.map((answer) => answer.trim()).sort()
+      const normalizedSelectedAnswers = selectedAnswers.map((answer) => answer.trim()).sort()
+
+      return normalizedGoodAnswers.length === normalizedSelectedAnswers.length
+        && normalizedGoodAnswers.every((answer, index) => answer === normalizedSelectedAnswers[index])
     }
 
     if (questionType === 'TEXT') {
