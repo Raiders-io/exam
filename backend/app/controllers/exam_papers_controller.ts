@@ -115,7 +115,7 @@ export default class ExamPapersController {
   }
 
   /**
-   * Update answers for an exam paper
+   * Check answers for an exam paper and returns a note
    */
   async update({ auth, params, request }: HttpContext) {
     const userId = await this.resolveUserId(auth)
@@ -187,7 +187,7 @@ export default class ExamPapersController {
       await examPaper.save()
     }
 
-    return { success: true, examPaper }
+    return { success: true, score: examPaper.score, totalPoints: examPaper.totalPoints, examPaper }
   }
 
   /**
