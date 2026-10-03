@@ -149,6 +149,7 @@ export default class ExamPapersController {
     }
 
     // If submitting, calculate score and mark as submitted
+    let goodAnswersId: number[] = []
     if (submit) {
       const updatedAnswers = await ExamPaperAnswer.query()
         .where('exam_paper_id', examPaper.id)
@@ -175,6 +176,7 @@ export default class ExamPapersController {
         answer.isCorrect = isCorrect
         if (isCorrect) {
           score += points
+          goodAnswersId.push(question.id)
         }
 
         await answer.save()
@@ -187,7 +189,7 @@ export default class ExamPapersController {
       await examPaper.save()
     }
 
-    return { success: true, score: examPaper.score, totalPoints: examPaper.totalPoints, examPaper }
+    return { success: true, score: examPaper.score, totalPoints: examPaper.totalPoints, goodAnswersId: goodAnswersId, examPaper }
   }
 
   /**
