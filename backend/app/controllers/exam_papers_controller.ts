@@ -62,8 +62,7 @@ export default class ExamPapersController {
     })
 
     // Get all questions for this exam and create answer records
-    const examsQuestions = await ExamsQuestion.query()
-      .where('exam_id', examId)
+    const examsQuestions = await ExamsQuestion.query().where('exam_id', examId)
 
     for (const examQuestion of examsQuestions) {
       await ExamPaperAnswer.create({
@@ -182,14 +181,20 @@ export default class ExamPapersController {
         await answer.save()
       }
 
-      examPaper.score = score
+      examPaper.score = (score / totalPoints) * 100
       examPaper.totalPoints = totalPoints
       examPaper.status = 'submitted'
       examPaper.completedAt = DateTime.now()
       await examPaper.save()
     }
 
-    return { success: true, score: examPaper.score, totalPoints: examPaper.totalPoints, goodAnswersId: goodAnswersId, examPaper }
+    return {
+      success: true,
+      score: examPaper.score,
+      totalPoints: examPaper.totalPoints,
+      goodAnswersId: goodAnswersId,
+      examPaper,
+    }
   }
 
   /**
@@ -226,7 +231,7 @@ export default class ExamPapersController {
       return false
     }
 
-    const goodAnswers = question.goodAnswers as string[] || []
+    const goodAnswers = (question.goodAnswers as string[]) || []
 
     if (questionType === 'MCQ') {
       let selectedAnswers: string[]
@@ -240,8 +245,10 @@ export default class ExamPapersController {
       const normalizedGoodAnswers = goodAnswers.map((answer) => answer.trim()).sort()
       const normalizedSelectedAnswers = selectedAnswers.map((answer) => answer.trim()).sort()
 
-      return normalizedGoodAnswers.length === normalizedSelectedAnswers.length
-        && normalizedGoodAnswers.every((answer, index) => answer === normalizedSelectedAnswers[index])
+      return (
+        normalizedGoodAnswers.length === normalizedSelectedAnswers.length &&
+        normalizedGoodAnswers.every((answer, index) => answer === normalizedSelectedAnswers[index])
+      )
     }
 
     if (questionType === 'TEXT') {
@@ -255,4 +262,3 @@ export default class ExamPapersController {
     return goodAnswers.includes(userAnswer.trim())
   }
 }
-
