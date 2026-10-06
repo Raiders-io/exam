@@ -11,9 +11,6 @@ psql -h localhost -U postgres -c "CREATE DATABASE ${POSTGRE_DB};"
 echo "Running migrations..."
 node ace migration:run --force
 
-# Seed the database (optional)
-# echo "Seeding the database..."
-# node ace db:seed
 # Start the server
 echo "Starting the server..."
 exec npm run dev

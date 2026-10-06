@@ -5,7 +5,6 @@ export enum QuestionType
     DEFAULT="DEFAULT",
     MCQ="MCQ",
     TEXT="TEXT",
-    TRUE_FALSE="TRUE_FALSE",
 }
 
 export default class extends BaseSchema {
