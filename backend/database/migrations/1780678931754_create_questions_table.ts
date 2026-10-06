@@ -5,6 +5,7 @@ export enum QuestionType
     DEFAULT="DEFAULT",
     MCQ="MCQ",
     TEXT="TEXT",
+    C_FUNCTION="C_FUNCTION",
 }
 
 export default class extends BaseSchema {
@@ -17,6 +18,7 @@ export default class extends BaseSchema {
       table.enum('question_type', Object.values(QuestionType)).defaultTo(QuestionType.DEFAULT)
       table.json('good_answers').nullable()
       table.json('bad_answers').nullable()
+      table.text('starter_code').nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

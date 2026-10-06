@@ -8,6 +8,7 @@ export enum QuestionType
     DEFAULT = 'DEFAULT',
     MCQ = 'MCQ',
     TEXT = 'TEXT',
+    C_FUNCTION = 'C_FUNCTION',
 }
 
 export default class Question extends QuestionSchema

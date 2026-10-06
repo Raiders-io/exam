@@ -22,6 +22,7 @@ export default class QuestionsController {
       questionType: body.questionType || 'DEFAULT',
       goodAnswers: body.goodAnswers ? JSON.stringify(body.goodAnswers) : JSON.stringify([]),
       badAnswers: body.badAnswers ? JSON.stringify(body.badAnswers) : JSON.stringify([]),
+      starterCode: body.starterCode || null,
     })
 
     return question
@@ -53,6 +54,7 @@ export default class QuestionsController {
     question.questionType = body.questionType ?? question.questionType
     question.goodAnswers = body.goodAnswers ?? question.goodAnswers
     question.badAnswers = body.badAnswers ?? question.badAnswers
+    question.starterCode = body.starterCode ?? question.starterCode
 
     await question.save()
     return question

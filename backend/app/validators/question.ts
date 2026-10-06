@@ -1,6 +1,6 @@
 import vine from '@vinejs/vine'
 
-const questionType = () => vine.enum(['DEFAULT', 'MCQ', 'TEXT'] as const)
+const questionType = () => vine.enum(['DEFAULT', 'MCQ', 'TEXT', 'C_FUNCTION'] as const)
 const answers = () => vine.array(vine.string().trim().minLength(1).maxLength(10000))
 
 export const createQuestionValidator = vine.create({
@@ -8,6 +8,7 @@ export const createQuestionValidator = vine.create({
   questionType: questionType().optional(),
   goodAnswers: answers().optional(),
   badAnswers: answers().optional(),
+  starterCode: vine.string().maxLength(10000).optional(),
 })
 
 export const updateQuestionValidator = vine.create({
@@ -15,4 +16,5 @@ export const updateQuestionValidator = vine.create({
   questionType: questionType().optional(),
   goodAnswers: answers().optional(),
   badAnswers: answers().optional(),
+  starterCode: vine.string().maxLength(10000).optional(),
 })
