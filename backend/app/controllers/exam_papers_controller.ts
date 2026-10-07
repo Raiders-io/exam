@@ -181,7 +181,7 @@ export default class ExamPapersController {
         await answer.save()
       }
 
-      examPaper.score = (score / totalPoints) * 100
+      examPaper.score = Math.floor((score / totalPoints) * 100)
       examPaper.totalPoints = totalPoints
       examPaper.status = 'submitted'
       examPaper.completedAt = DateTime.now()
