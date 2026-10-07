@@ -6,8 +6,8 @@ export default class extends BaseSchema {
   async up() {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
-      table.integer('exam_id').unsigned()
-      table.integer('question_id').unsigned()
+      table.uuid('exam_id').unsigned()
+      table.uuid('question_id').unsigned()
       table.integer('position').unsigned().defaultTo(0)
       table.integer('points').unsigned().nullable()
       table.timestamp('created_at')

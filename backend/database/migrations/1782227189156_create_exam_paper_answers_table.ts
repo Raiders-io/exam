@@ -7,8 +7,8 @@ export default class extends BaseSchema {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
       
-      table.integer('exam_paper_id').unsigned().notNullable()
-      table.integer('exams_question_id').unsigned().notNullable()
+      table.uuid('exam_paper_id').unsigned().notNullable()
+      table.uuid('exams_question_id').unsigned().notNullable()
       
       table.text('answer').nullable()
       table.boolean('is_correct').nullable()

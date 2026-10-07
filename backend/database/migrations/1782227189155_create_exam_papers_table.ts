@@ -7,8 +7,8 @@ export default class extends BaseSchema {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
       
-      table.integer('user_id').unsigned().notNullable()
-      table.integer('exam_id').unsigned().notNullable()
+      table.uuid('user_id').unsigned().notNullable()
+      table.uuid('exam_id').unsigned().notNullable()
       
       table.timestamp('started_at').notNullable()
       table.timestamp('completed_at').nullable()

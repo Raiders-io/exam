@@ -8,7 +8,7 @@ export default class extends BaseSchema {
       table.increments('id')
       table.string('title')
       table.uuid('lesson_related_id').nullable()
-      table.integer('user_id').unsigned()
+      table.uuid('user_id').unsigned()
       table.timestamp('created_at')
       table.timestamp('updated_at')
       table.json('questions').nullable()
