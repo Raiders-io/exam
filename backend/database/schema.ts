@@ -130,6 +130,8 @@ export class QuestionSchema extends BaseModel {
   @column()
   declare starterCode: string | null
   @column()
+  declare referenceCode: string | null
+  @column()
   declare title: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
