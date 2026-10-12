@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -8,6 +8,20 @@ import { Worker } from 'node:worker_threads'
 const execFileAsync = promisify(execFile)
 const MAX_SOURCE_LENGTH = 100_000
 const TIMEOUT_MS = 2_000
+const WASI_SYSROOT_CANDIDATES = [
+  {
+    root: '/usr/share/wasi-sysroot',
+    include: '/usr/share/wasi-sysroot/include',
+  },
+  {
+    root: '/usr',
+    include: '/usr/include/wasm32-wasi',
+  },
+  {
+    root: '/usr/lib/wasm32-wasi',
+    include: '/usr/lib/wasm32-wasi/include',
+  },
+]
 const ALLOWED_WASI_IMPORTS = new Set([
   'fd_write',
 ])
@@ -73,12 +87,40 @@ async function runWasm(wasm: Buffer, outputPath: string): Promise<string> {
 }
 
 async function compile(sourcePath: string, outputPath: string): Promise<void> {
-  const sysroot = process.env.WASI_SYSROOT || '/usr/share/wasi-sysroot'
+  const configuredSysroot = process.env.WASI_SYSROOT
+  const sysrootCandidates = configuredSysroot
+    ? [
+        { root: configuredSysroot, include: join(configuredSysroot, 'include') },
+        {
+          root: configuredSysroot,
+          include: join(configuredSysroot, 'include', 'wasm32-wasi'),
+        },
+      ]
+    : WASI_SYSROOT_CANDIDATES
+  let wasiPaths: (typeof WASI_SYSROOT_CANDIDATES)[number] | undefined
+
+  for (const paths of sysrootCandidates) {
+    try {
+      await access(join(paths.include, 'unistd.h'))
+      wasiPaths = paths
+      break
+    } catch {
+      continue
+    }
+  }
+
+  if (!wasiPaths) {
+    throw new Error(
+      'WASI libc headers are unavailable. Install wasi-libc or set WASI_SYSROOT to a directory containing include/unistd.h'
+    )
+  }
+
   await execFileAsync(
     'clang',
     [
       '--target=wasm32-wasi',
-      `--sysroot=${sysroot}`,
+      `--sysroot=${wasiPaths.root}`,
+      `-isystem${wasiPaths.include}`,
       '-Wall',
       '-Wextra',
       '-Werror',
@@ -88,7 +130,7 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
     ],
     { timeout: TIMEOUT_MS, maxBuffer: 1024 * 1024 }
   )
-  const { stdout } = await execFileAsync('nm', ['-u', outputPath], {
+  const { stdout } = await execFileAsync('llvm-nm-14', ['-u', outputPath], {
     timeout: TIMEOUT_MS,
     maxBuffer: 1024 * 1024,
   })

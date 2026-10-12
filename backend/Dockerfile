@@ -16,7 +16,7 @@ WORKDIR /app
 COPY . .
 RUN chmod +x setup.sh
 EXPOSE 3333
-RUN apt-get update && apt-get install -y postgresql-client clang wasi-libc binutils
+RUN apt-get update && apt-get install -y postgresql-client clang lld libclang-rt-14-dev-wasm32 wasi-libc binutils
 # RUN node ace build
 ENTRYPOINT ["sh" , "/app/setup.sh"]
 
