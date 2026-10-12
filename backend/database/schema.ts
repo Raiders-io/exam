@@ -115,7 +115,7 @@ export class ExamsQuestionSchema extends BaseModel {
 }
 
 export class QuestionSchema extends BaseModel {
-  static $columns = ['badAnswers', 'createdAt', 'goodAnswers', 'id', 'questionType', 'starterCode', 'title', 'updatedAt'] as const
+  static $columns = ['badAnswers', 'createdAt', 'goodAnswers', 'id', 'questionType', 'referenceCode', 'starterCode', 'title', 'updatedAt'] as const
   $columns = QuestionSchema.$columns
   @column()
   declare badAnswers: any | null
@@ -128,9 +128,9 @@ export class QuestionSchema extends BaseModel {
   @column()
   declare questionType: string | null
   @column()
-  declare starterCode: string | null
-  @column()
   declare referenceCode: string | null
+  @column()
+  declare starterCode: string | null
   @column()
   declare title: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
