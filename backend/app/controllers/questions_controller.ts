@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Question from '#models/question'
 import { createQuestionValidator, updateQuestionValidator } from '#validators/question'
+import { validateCFunctionSources } from '#services/c_function_evaluator'
 
 export default class QuestionsController {
   /**
@@ -17,12 +18,20 @@ export default class QuestionsController {
   async store({ request }: HttpContext) {
     const body = await request.validateUsing(createQuestionValidator)
 
+    if (body.questionType === 'C_FUNCTION') {
+      if (!body.starterCode || !body.referenceCode) {
+        throw new Error('C function question requires main and reference function code')
+      }
+      await validateCFunctionSources(body.starterCode, body.referenceCode)
+    }
+
     const question = await Question.create({
       title: body.title,
       questionType: body.questionType || 'DEFAULT',
       goodAnswers: body.goodAnswers ? JSON.stringify(body.goodAnswers) : JSON.stringify([]),
       badAnswers: body.badAnswers ? JSON.stringify(body.badAnswers) : JSON.stringify([]),
       starterCode: body.starterCode || null,
+      referenceCode: body.referenceCode || null,
     })
 
     return question
@@ -55,6 +64,15 @@ export default class QuestionsController {
     question.goodAnswers = body.goodAnswers ?? question.goodAnswers
     question.badAnswers = body.badAnswers ?? question.badAnswers
     question.starterCode = body.starterCode ?? question.starterCode
+    question.referenceCode = body.referenceCode ?? question.referenceCode
+
+    const nextQuestionType = body.questionType ?? question.questionType
+    if (nextQuestionType === 'C_FUNCTION') {
+      if (!question.starterCode || !question.referenceCode) {
+        throw new Error('C function question requires main and reference function code')
+      }
+      await validateCFunctionSources(question.starterCode, question.referenceCode)
+    }
 
     await question.save()
     return question
