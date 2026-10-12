@@ -9,6 +9,7 @@ export const createQuestionValidator = vine.create({
   goodAnswers: answers().optional(),
   badAnswers: answers().optional(),
   starterCode: vine.string().maxLength(10000).optional(),
+  referenceCode: vine.string().maxLength(10000).optional(),
 })
 
 export const updateQuestionValidator = vine.create({
@@ -17,4 +18,5 @@ export const updateQuestionValidator = vine.create({
   goodAnswers: answers().optional(),
   badAnswers: answers().optional(),
   starterCode: vine.string().maxLength(10000).optional(),
+  referenceCode: vine.string().maxLength(10000).optional(),
 })
