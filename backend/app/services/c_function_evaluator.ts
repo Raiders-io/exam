@@ -1,0 +1,186 @@
+import { execFile } from 'node:child_process'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+import { Worker } from 'node:worker_threads'
+
+const execFileAsync = promisify(execFile)
+const MAX_SOURCE_LENGTH = 100_000
+const TIMEOUT_MS = 2_000
+const ALLOWED_WASI_IMPORTS = new Set([
+  'args_get',
+  'args_sizes_get',
+  'clock_time_get',
+  'environ_get',
+  'environ_sizes_get',
+  'fd_close',
+  'fd_fdstat_get',
+  'fd_read',
+  'fd_seek',
+  'fd_write',
+  'proc_exit',
+  'random_get',
+])
+
+type WasmWorkerResult = { output: string } | { error: string }
+
+const wasmWorker = `
+  const { parentPort, workerData } = require('node:worker_threads')
+  const { openSync, readFileSync, closeSync, unlinkSync } = require('node:fs')
+  const { WASI } = require('node:wasi')
+
+  try {
+    const outputFd = openSync(workerData.outputPath, 'w+')
+    const wasi = new WASI({
+      version: 'preview1',
+      returnOnExit: true,
+      args: [workerData.moduleName],
+      env: {},
+      preopens: {},
+      stdout: outputFd,
+      stderr: outputFd,
+    })
+    const module = new WebAssembly.Module(workerData.wasm)
+    const instance = new WebAssembly.Instance(module, {
+      wasi_snapshot_preview1: wasi.wasiImport,
+    })
+    wasi.start(instance)
+    closeSync(outputFd)
+    const output = readFileSync(workerData.outputPath, 'utf8')
+    unlinkSync(workerData.outputPath)
+    parentPort.postMessage({ output })
+  } catch (error) {
+    parentPort.postMessage({
+      error: error instanceof Error ? error.message : String(error),
+    })
+  }
+`
+
+async function runWasm(wasm: Buffer, outputPath: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(wasmWorker, {
+      eval: true,
+      workerData: { wasm, outputPath, moduleName: 'c-function' },
+    })
+    const timeout = setTimeout(() => {
+      void worker.terminate()
+      reject(new Error('C function execution timed out'))
+    }, TIMEOUT_MS)
+
+    worker.once('message', (result: WasmWorkerResult) => {
+      clearTimeout(timeout)
+      if ('error' in result) {
+        reject(new Error(result.error))
+      } else {
+        resolve(result.output)
+      }
+    })
+    worker.once('error', (error) => {
+      clearTimeout(timeout)
+      reject(error)
+    })
+  })
+}
+
+async function compile(sourcePath: string, outputPath: string): Promise<void> {
+  const sysroot = process.env.WASI_SYSROOT || '/usr/share/wasi-sysroot'
+  await execFileAsync(
+    'clang',
+    [
+      '--target=wasm32-wasi',
+      `--sysroot=${sysroot}`,
+      '-Wall',
+      '-Wextra',
+      '-Werror',
+      sourcePath,
+      '-o',
+      outputPath,
+    ],
+    { timeout: TIMEOUT_MS, maxBuffer: 1024 * 1024 }
+  )
+  const { stdout } = await execFileAsync('nm', ['-u', outputPath], {
+    timeout: TIMEOUT_MS,
+    maxBuffer: 1024 * 1024,
+  })
+  const unsupportedSymbols = stdout
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/).pop())
+    .filter((symbol): symbol is string => Boolean(symbol))
+    .filter((symbol) => !ALLOWED_WASI_IMPORTS.has(symbol))
+
+  if (unsupportedSymbols.length > 0) {
+    throw new Error(`Unsupported WASI imports: ${unsupportedSymbols.join(', ')}`)
+  }
+}
+
+async function compileSources(
+  directory: string,
+  mainCode: string,
+  functionCode: string,
+  name: string
+): Promise<string> {
+  const sourcePath = join(directory, `${name}.c`)
+  const outputPath = join(directory, `${name}.wasm`)
+  await writeFile(sourcePath, `${mainCode}\n${functionCode}`, 'utf8')
+  await compile(sourcePath, outputPath)
+  return outputPath
+}
+
+export async function validateCFunctionSources(
+  mainCode: string,
+  referenceFunctionCode: string
+): Promise<void> {
+  if (mainCode.length > MAX_SOURCE_LENGTH || referenceFunctionCode.length > MAX_SOURCE_LENGTH) {
+    throw new Error('C source exceeds the allowed size')
+  }
+
+  const directory = await mkdtemp(join(tmpdir(), 'exam-c-authoring-'))
+  try {
+    await compileSources(directory, mainCode, referenceFunctionCode, 'reference')
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+}
+
+export async function compareCFunctionOutputs(
+  mainCode: string,
+  userFunctionCode: string,
+  referenceFunctionCode: string
+): Promise<boolean> {
+  if (
+    mainCode.length > MAX_SOURCE_LENGTH ||
+    userFunctionCode.length > MAX_SOURCE_LENGTH ||
+    referenceFunctionCode.length > MAX_SOURCE_LENGTH
+  ) {
+    throw new Error('C source exceeds the allowed size')
+  }
+
+  const directory = await mkdtemp(join(tmpdir(), 'exam-c-function-'))
+  try {
+    const userSource = join(directory, 'user.c')
+    const referenceSource = join(directory, 'reference.c')
+    const userWasm = join(directory, 'user.wasm')
+    const referenceWasm = join(directory, 'reference.wasm')
+    const userOutput = join(directory, 'user.output')
+    const referenceOutput = join(directory, 'reference.output')
+
+    await Promise.all([
+      writeFile(userSource, `${mainCode}\n${userFunctionCode}`, 'utf8'),
+      writeFile(referenceSource, `${mainCode}\n${referenceFunctionCode}`, 'utf8'),
+    ])
+    await Promise.all([compile(userSource, userWasm), compile(referenceSource, referenceWasm)])
+    const [userModule, referenceModule] = await Promise.all([
+      readFile(userWasm),
+      readFile(referenceWasm),
+    ])
+    const [userResult, referenceResult] = await Promise.all([
+      runWasm(userModule, userOutput),
+      runWasm(referenceModule, referenceOutput),
+    ])
+
+    return userResult === referenceResult
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+}

@@ -6,6 +6,7 @@ import Exam from '#models/exam'
 import ExamsQuestion from '#models/exams_question'
 import type Question from '#models/question'
 import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
+import { compareCFunctionOutputs } from '#services/c_function_evaluator'
 
 export default class ExamPapersController {
   /**
@@ -231,6 +232,18 @@ export default class ExamPapersController {
       // For text answers, do case-insensitive comparison
       return goodAnswers.some(
         (answer) => answer.toLowerCase().trim() === userAnswer.toLowerCase().trim()
+      )
+    }
+
+    if (questionType === 'C_FUNCTION') {
+      if (!question.starterCode || !question.referenceCode) {
+        throw new Error('C function question is missing its source code')
+      }
+
+      return compareCFunctionOutputs(
+        question.starterCode,
+        userAnswer,
+        question.referenceCode,
       )
     }
 
