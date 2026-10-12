@@ -3,6 +3,7 @@ import type { Infer } from '@vinejs/vine/types'
 
 export const createExamValidator = vine.create({
   title: vine.string().trim().minLength(1).maxLength(255),
+  description: vine.string().trim().maxLength(10000).optional().nullable(),
   lesson_related_id: vine.string().uuid().optional().nullable(),
   questions: vine.array(
     vine.object({

@@ -19,12 +19,14 @@ export default class ExamAuthoringsController {
   async store({ request }: HttpContext) {
     const {
       title,
+      description,
       lesson_related_id: lessonRelatedId,
       questions,
     } = await request.validateUsing(createExamValidator)
 
     const exam = await Exam.create({
       title,
+      description: description ?? null,
       lessonRelatedId: lessonRelatedId ?? null,
     })
 

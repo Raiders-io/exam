@@ -91,7 +91,13 @@ export default class ExamPapersController {
       totalPoints: examPaper.totalPoints,
       startedAt: examPaper.startedAt,
       completedAt: examPaper.completedAt,
-      exam: examPaper.exam,
+      exam: examPaper.exam
+        ? {
+            id: examPaper.exam.id,
+            title: examPaper.exam.title,
+            description: examPaper.exam.description,
+          }
+        : null,
       answers: examPaper.answers,
     }
   }
