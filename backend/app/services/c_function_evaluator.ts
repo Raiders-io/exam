@@ -9,18 +9,7 @@ const execFileAsync = promisify(execFile)
 const MAX_SOURCE_LENGTH = 100_000
 const TIMEOUT_MS = 2_000
 const ALLOWED_WASI_IMPORTS = new Set([
-  'args_get',
-  'args_sizes_get',
-  'clock_time_get',
-  'environ_get',
-  'environ_sizes_get',
-  'fd_close',
-  'fd_fdstat_get',
-  'fd_read',
-  'fd_seek',
   'fd_write',
-  'proc_exit',
-  'random_get',
 ])
 
 type WasmWorkerResult = { output: string } | { error: string }
@@ -103,14 +92,14 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
     timeout: TIMEOUT_MS,
     maxBuffer: 1024 * 1024,
   })
-  const unsupportedSymbols = stdout
+  const symbols = stdout
     .split('\n')
     .map((line) => line.trim().split(/\s+/).pop())
     .filter((symbol): symbol is string => Boolean(symbol))
     .filter((symbol) => !ALLOWED_WASI_IMPORTS.has(symbol))
 
-  if (unsupportedSymbols.length > 0) {
-    throw new Error(`Unsupported WASI imports: ${unsupportedSymbols.join(', ')}`)
+  if (symbols.length > 0) {
+    throw new Error(`Unsupported WASI imports: ${symbols.join(', ')}`)
   }
 }
 
