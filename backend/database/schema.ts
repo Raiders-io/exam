@@ -25,7 +25,7 @@ export class AuthAccessTokenSchema extends BaseModel {
   @column()
   declare name: string | null
   @column()
-  declare tokenableId: number
+  declare tokenableId: string
   @column()
   declare type: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -40,11 +40,11 @@ export class ExamPaperAnswerSchema extends BaseModel {
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column()
-  declare examPaperId: number
+  declare examPaperId: string
   @column()
-  declare examsQuestionId: number
+  declare examsQuestionId: string
   @column({ isPrimary: true })
-  declare id: number
+  declare id: string
   @column()
   declare isCorrect: boolean | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -59,9 +59,9 @@ export class ExamPaperSchema extends BaseModel {
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column()
-  declare examId: number
+  declare examId: string
   @column({ isPrimary: true })
-  declare id: number
+  declare id: string
   @column()
   declare score: number | null
   @column.dateTime()
@@ -73,7 +73,7 @@ export class ExamPaperSchema extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()
-  declare userId: number
+  declare userId: string
 }
 
 export class ExamSchema extends BaseModel {
@@ -82,7 +82,7 @@ export class ExamSchema extends BaseModel {
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column({ isPrimary: true })
-  declare id: number
+  declare id: string
   @column()
   declare lessonRelatedId: string | null
   @column()
@@ -92,7 +92,7 @@ export class ExamSchema extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()
-  declare userId: number | null
+  declare userId: string | null
 }
 
 export class ExamsQuestionSchema extends BaseModel {
@@ -101,15 +101,15 @@ export class ExamsQuestionSchema extends BaseModel {
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column()
-  declare examId: number | null
+  declare examId: string | null
   @column({ isPrimary: true })
-  declare id: number
+  declare id: string
   @column()
   declare points: number | null
   @column()
   declare position: number | null
   @column()
-  declare questionId: number | null
+  declare questionId: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
@@ -124,7 +124,7 @@ export class QuestionSchema extends BaseModel {
   @column()
   declare goodAnswers: any | null
   @column({ isPrimary: true })
-  declare id: number
+  declare id: string
   @column()
   declare questionType: string | null
   @column()
@@ -143,7 +143,7 @@ export class UserSchema extends BaseModel {
   @column()
   declare fullName: string | null
   @column({ isPrimary: true })
-  declare id: number
+  declare id: string
   @column({ serializeAs: null })
   declare password: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })

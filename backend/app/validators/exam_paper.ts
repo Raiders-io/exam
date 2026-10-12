@@ -1,14 +1,14 @@
 import vine from '@vinejs/vine'
 
 export const createExamPaperValidator = vine.create({
-  examId: vine.number().positive(),
+  examId: vine.string().uuid(),
 })
 
 export const updateExamPaperValidator = vine.create({
   answers: vine
     .array(
       vine.object({
-        id: vine.number().positive(),
+        id: vine.string().uuid(),
         answer: vine.string().trim().maxLength(10000).nullable(),
       })
     )

@@ -2,32 +2,36 @@ import { QuestionSchema } from '#database/schema'
 import type { ManyToMany } from '@adonisjs/lucid/types/relations'
 import Exam from './exam.ts'
 import { manyToMany } from '@adonisjs/lucid/orm'
+import { beforeCreate } from '@adonisjs/lucid/orm'
+import { randomUUID } from 'node:crypto'
 
-export enum QuestionType
-{
-    DEFAULT = 'DEFAULT',
-    MCQ = 'MCQ',
-    TEXT = 'TEXT',
+export enum QuestionType {
+  DEFAULT = 'DEFAULT',
+  MCQ = 'MCQ',
+  TEXT = 'TEXT',
 }
 
-export default class Question extends QuestionSchema
-{
-    @manyToMany(() => Exam, {
-        pivotTable: 'exams_questions',
-        localKey: 'id',
-        relatedKey: 'id',
-        pivotForeignKey: 'question_id',
-        pivotRelatedForeignKey: 'exam_id',
-    })
+export default class Question extends QuestionSchema {
+  @beforeCreate()
+  static assignId(question: Question) {
+    question.id ??= randomUUID()
+  }
 
-    declare Exam: ManyToMany<typeof Exam>
+  @manyToMany(() => Exam, {
+    pivotTable: 'exams_questions',
+    localKey: 'id',
+    relatedKey: 'id',
+    pivotForeignKey: 'question_id',
+    pivotRelatedForeignKey: 'exam_id',
+  })
+  declare Exam: ManyToMany<typeof Exam>
 
-    static randomQuestionType(): string {
-        const types = Object.values(QuestionType)
-        return types[Math.floor(Math.random() * types.length)]
-    }
+  static randomQuestionType(): string {
+    const types = Object.values(QuestionType)
+    return types[Math.floor(Math.random() * types.length)]
+  }
 
-    static types(): string[] {
-        return Object.values(QuestionType)
-    }
+  static types(): string[] {
+    return Object.values(QuestionType)
+  }
 }

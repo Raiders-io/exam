@@ -5,7 +5,7 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
-      table.increments('id')
+      table.uuid('id').primary()
       table.string('title')
       table.uuid('lesson_related_id').nullable()
       table.uuid('user_id').unsigned()

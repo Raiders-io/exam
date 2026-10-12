@@ -26,4 +26,14 @@ export default class AccessTokensController {
       message: 'Logged out successfully',
     }
   }
+
+  async verify({ auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    return {
+      data: {
+        userId: user.id,
+      },
+    }
+  }
 }

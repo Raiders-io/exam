@@ -8,6 +8,7 @@ export interface ApiDefinition {
     }
     accessTokens: {
       store: typeof routes['auth.access_tokens.store']
+      verify: typeof routes['auth.access_tokens.verify']
     }
   }
   profile: {

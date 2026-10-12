@@ -8,29 +8,17 @@ import type Question from '#models/question'
 import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
 
 export default class ExamPapersController {
-  private async resolveUserId(auth: HttpContext['auth']) {
-    try {
-      const user = await auth.authenticate()
-      return user.id
-    } catch {
-      return null
-    }
-  }
-
   /**
    * Display a list of exam papers for the authenticated user
    */
-  async index({ auth, request }: HttpContext) {
-    const userId = await this.resolveUserId(auth)
-    if (!userId) {
-      return { error: 'Unauthorized' }
-    }
+  async index({ userId, request }: HttpContext) {
+    const authenticatedUserId = userId
 
     const page = request.input('page', 1)
     const limit = request.input('limit', 15)
 
     const papers = await ExamPaper.query()
-      .where('user_id', userId)
+      .where('user_id', authenticatedUserId)
       .preload('exam')
       .paginate(page, limit)
 
@@ -40,11 +28,8 @@ export default class ExamPapersController {
   /**
    * Create and start a new exam paper
    */
-  async store({ auth, request }: HttpContext) {
-    const userId = await this.resolveUserId(auth)
-    if (!userId) {
-      return { error: 'Unauthorized' }
-    }
+  async store({ userId, request }: HttpContext) {
+    const authenticatedUserId = userId
 
     const { examId } = await request.validateUsing(createExamPaperValidator)
 
@@ -56,7 +41,7 @@ export default class ExamPapersController {
 
     // Create exam paper
     const examPaper = await ExamPaper.create({
-      userId,
+      userId: authenticatedUserId,
       examId,
       startedAt: DateTime.now(),
     })
@@ -79,15 +64,12 @@ export default class ExamPapersController {
   /**
    * Get a specific exam paper with all answers
    */
-  async show({ auth, params }: HttpContext) {
-    const userId = await this.resolveUserId(auth)
-    if (!userId) {
-      return { error: 'Unauthorized' }
-    }
+  async show({ userId, params }: HttpContext) {
+    const authenticatedUserId = userId
 
     const examPaper = await ExamPaper.query()
       .where('id', params.id)
-      .where('user_id', userId)
+      .where('user_id', authenticatedUserId)
       .preload('exam')
       .preload('answers', (query: any) => {
         query.preload('examsQuestion', (q: any) => {
@@ -116,15 +98,12 @@ export default class ExamPapersController {
   /**
    * Check answers for an exam paper and returns a note
    */
-  async update({ auth, params, request }: HttpContext) {
-    const userId = await this.resolveUserId(auth)
-    if (!userId) {
-      return { error: 'Unauthorized' }
-    }
+  async update({ userId, params, request }: HttpContext) {
+    const authenticatedUserId = userId
 
     const examPaper = await ExamPaper.query()
       .where('id', params.id)
-      .where('user_id', userId)
+      .where('user_id', authenticatedUserId)
       .first()
 
     if (!examPaper) {
@@ -148,7 +127,7 @@ export default class ExamPapersController {
     }
 
     // If submitting, calculate score and mark as submitted
-    let goodAnswersId: number[] = []
+    let goodAnswersId: string[] = []
     if (submit) {
       const updatedAnswers = await ExamPaperAnswer.query()
         .where('exam_paper_id', examPaper.id)
@@ -200,15 +179,12 @@ export default class ExamPapersController {
   /**
    * Delete an exam paper
    */
-  async destroy({ auth, params }: HttpContext) {
-    const userId = await this.resolveUserId(auth)
-    if (!userId) {
-      return { error: 'Unauthorized' }
-    }
+  async destroy({ userId, params }: HttpContext) {
+    const authenticatedUserId = userId
 
     const examPaper = await ExamPaper.query()
       .where('id', params.id)
-      .where('user_id', userId)
+      .where('user_id', authenticatedUserId)
       .first()
 
     if (!examPaper) {

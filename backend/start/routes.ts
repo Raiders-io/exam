@@ -18,6 +18,7 @@ router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])
         router.post('login', [controllers.AccessTokens, 'store'])
+        router.get('verify', [controllers.AccessTokens, 'verify']).use(middleware.auth())
       })
       .prefix('auth')
       .as('auth')
@@ -33,8 +34,12 @@ router
   })
   .prefix('/api/v1')
 
-router.resource('questions', controllers.Questions).apiOnly()
-router.resource('exam-authorings', controllers.ExamAuthorings).apiOnly()
-router.resource('exam-papers', controllers.ExamPapers).apiOnly()
-router.get('exam-authorings/questions/:id', [controllers.ExamAuthorings, 'showQuestion'])
-router.get('/questions/types', [controllers.Questions, 'types'])
+router
+  .group(() => {
+    router.resource('questions', controllers.Questions).apiOnly()
+    router.resource('exam-authorings', controllers.ExamAuthorings).apiOnly()
+    router.resource('exam-papers', controllers.ExamPapers).apiOnly()
+    router.get('exam-authorings/questions/:id', [controllers.ExamAuthorings, 'showQuestion'])
+    router.get('/questions/types', [controllers.Questions, 'types'])
+  })
+  .use(middleware.verifyToken())

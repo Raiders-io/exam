@@ -6,6 +6,7 @@ export type ScannedRoutes = {
   ALL: {
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
+    'auth.access_tokens.verify': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
     'questions.index': { paramsTuple?: []; params?: {} }
@@ -35,6 +36,7 @@ export type ScannedRoutes = {
     'exam_papers.store': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'auth.access_tokens.verify': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
     'questions.index': { paramsTuple?: []; params?: {} }
     'questions.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -46,6 +48,7 @@ export type ScannedRoutes = {
     'questions.types': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'auth.access_tokens.verify': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
     'questions.index': { paramsTuple?: []; params?: {} }
     'questions.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

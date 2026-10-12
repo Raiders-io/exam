@@ -1,11 +1,17 @@
 import { ExamPaperSchema } from '#database/schema'
 import type { HasMany, BelongsTo } from '@adonisjs/lucid/types/relations'
-import { belongsTo, hasMany } from '@adonisjs/lucid/orm'
+import { belongsTo, hasMany, beforeCreate } from '@adonisjs/lucid/orm'
+import { randomUUID } from 'node:crypto'
 import User from './user.ts'
 import Exam from './exam.ts'
 import ExamPaperAnswer from './exam_paper_answer.ts'
 
 export default class ExamPaper extends ExamPaperSchema {
+  @beforeCreate()
+  static assignId(examPaper: ExamPaper) {
+    examPaper.id ??= randomUUID()
+  }
+
   @belongsTo(() => User)
   declare user: BelongsTo<typeof User>
 

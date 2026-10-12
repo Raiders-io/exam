@@ -1,10 +1,9 @@
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
-export enum QuestionType
-{
-    DEFAULT="DEFAULT",
-    MCQ="MCQ",
-    TEXT="TEXT",
+export enum QuestionType {
+  DEFAULT = 'DEFAULT',
+  MCQ = 'MCQ',
+  TEXT = 'TEXT',
 }
 
 export default class extends BaseSchema {
@@ -12,7 +11,7 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
-      table.increments('id')
+      table.uuid('id').primary()
       table.string('title')
       table.enum('question_type', Object.values(QuestionType)).defaultTo(QuestionType.DEFAULT)
       table.json('good_answers').nullable()
