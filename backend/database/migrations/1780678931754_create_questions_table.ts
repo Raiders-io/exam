@@ -1,18 +1,11 @@
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
-<<<<<<< HEAD
-export enum QuestionType {
-  DEFAULT = 'DEFAULT',
-  MCQ = 'MCQ',
-  TEXT = 'TEXT',
-=======
 export enum QuestionType
 {
     DEFAULT="DEFAULT",
     MCQ="MCQ",
     TEXT="TEXT",
     C_FUNCTION="C_FUNCTION",
->>>>>>> feat/c_fun
 }
 
 export default class extends BaseSchema {
