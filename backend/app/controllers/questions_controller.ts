@@ -2,6 +2,8 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Question from '#models/question'
 import { createQuestionValidator, updateQuestionValidator } from '#validators/question'
 import { validateCFunctionSources } from '#services/c_function_evaluator'
+import { publish } from "@yosone/broker"
+
 
 export default class QuestionsController {
   /**
@@ -34,6 +36,20 @@ export default class QuestionsController {
       referenceCode: body.referenceCode || null,
     })
 
+    publish("question-submitted-stream", {
+      type: "exam.question.submitted",
+      payload: {
+        questionId: question.id,
+        submissionDate: new Date().toISOString(),
+        questionType: question.questionType,
+        answers: JSON.stringify({
+          goodAnswers: JSON.parse(question.goodAnswers),
+          badAnswers: JSON.parse(question.badAnswers)
+        }),
+        mainReference: question.starterCode,
+        funReference: question.referenceCode
+      }
+    })
     return question
   }
 

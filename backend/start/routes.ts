@@ -10,7 +10,6 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
-// import '../features/exam_authoring.ts'
 
 router
   .group(() => {
@@ -40,6 +39,5 @@ router
     router.resource('exam-authorings', controllers.ExamAuthorings).apiOnly()
     router.resource('exam-papers', controllers.ExamPapers).apiOnly()
     router.get('exam-authorings/questions/:id', [controllers.ExamAuthorings, 'showQuestion'])
-    router.get('/questions/types', [controllers.Questions, 'types'])
   })
   .use(middleware.verifyToken())

@@ -21,6 +21,13 @@ DB_USER=postgres
 DB_PASSWORD=$(openssl rand -base64 32 | tr -dc '[:alnum:]' | head -c 32)
 DB_DATABASE=exam_service
 
+# Broker
+
+REDIS_HOST=redis://redis
+REDIS_PORT=6379
+CONSUMER_NAME=exam-service-consumer
+CONSUMER_GROUP=exam-service
+
 #Flag
 NON_INTERACTIVE=false
 FORCE_REGENERATE=false
@@ -43,6 +50,10 @@ DB_PORT=${DB_PORT}
 DB_USER=${DB_USER}
 DB_PASSWORD=${DB_PASSWORD}
 DB_DATABASE=${DB_DATABASE}
+REDIS_HOST=${REDIS_HOST}
+REDIS_PORT=${REDIS_PORT}
+CONSUMER_NAME=${CONSUMER_NAME}
+CONSUMER_GROUP=${CONSUMER_GROUP}
 eof
 }
 

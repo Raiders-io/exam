@@ -9,6 +9,8 @@
 |
 */
 
+import { initBroker } from '#services/broker'
+
 await import('reflect-metadata')
 const { Ignitor, prettyPrintError } = await import('@adonisjs/core')
 
@@ -43,3 +45,4 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
     process.exitCode = 1
     prettyPrintError(error)
   })
+  initBroker()

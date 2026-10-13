@@ -18,7 +18,3 @@ stop:
 down:
 	@docker compose -f $(COMPOSE_FILE) down
 	@docker network rm public-network || true
-
-fclean:
-	@docker system prune -af
-	@ 
