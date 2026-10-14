@@ -178,7 +178,7 @@ export default class ExamPapersController {
       type: "exam.paper.passed",
       payload: {
         examId: examPaper.examId,
-        examTitle: examPaper.exam?.title || "Unknown Title",
+        examTitle: examPaper.exam?.title ?? "Unknown Title",
         examPaperDate: new Date().toISOString(),
         studentId: authenticatedUserId,
         score: examPaper.score,
