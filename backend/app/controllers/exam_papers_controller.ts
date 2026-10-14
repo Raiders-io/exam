@@ -7,6 +7,7 @@ import ExamsQuestion from '#models/exams_question'
 import type Question from '#models/question'
 import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
 import { compareCFunctionOutputs } from '#services/c_function_evaluator'
+import { publish } from '@yosone/broker'
 
 export default class ExamPapersController {
   /**
@@ -173,7 +174,16 @@ export default class ExamPapersController {
       examPaper.completedAt = DateTime.now()
       await examPaper.save()
     }
-
+    publish("exam-paper-passed-stream", {
+      type: "exam.paper.passed",
+      payload: {
+        examId: examPaper.examId,
+        examTitle: examPaper.exam?.title || "Unknown Title",
+        examPaperDate: new Date().toISOString(),
+        studentId: authenticatedUserId,
+        score: examPaper.score,
+      }
+    })
     return {
       success: true,
       score: examPaper.score,

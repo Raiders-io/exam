@@ -41,13 +41,6 @@ export default class QuestionsController {
       payload: {
         questionId: question.id,
         submissionDate: new Date().toISOString(),
-        questionType: question.questionType,
-        answers: JSON.stringify({
-          goodAnswers: JSON.parse(question.goodAnswers),
-          badAnswers: JSON.parse(question.badAnswers)
-        }),
-        mainReference: question.starterCode,
-        funReference: question.referenceCode
       }
     })
     return question
@@ -103,6 +96,13 @@ export default class QuestionsController {
       return { error: "Question not found" }
 
     await question.delete()
+    publish("question-deleted-stream", {
+      type: "exam.question.deleted",
+      payload: {
+        questionId: question.id,
+        submissionDate: new Date().toISOString(),
+      }
+    })
     return { message: `Question ${params.id} deleted successfully` }
   }
 }

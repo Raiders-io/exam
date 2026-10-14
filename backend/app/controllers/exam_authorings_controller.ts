@@ -3,6 +3,7 @@ import Question from '#models/question'
 import type { HttpContext } from '@adonisjs/core/http'
 import { createExamValidator } from '#validators/exam'
 import { randomUUID } from 'node:crypto'
+import { publish } from '@yosone/broker'
 
 export default class ExamAuthoringsController {
   /**
@@ -49,6 +50,16 @@ export default class ExamAuthoringsController {
 
     // Reload exam with questions
     await exam.load('questions')
+    publish("exam-created-stream", {
+      type: "exam.created",
+      payload: {
+        examId: exam.id,
+        examTitle: exam.title,
+        examCreationDate: new Date().toISOString(),
+        authorId: "author-id-placeholder",
+        relatedLesson: exam.lessonRelatedId,
+      }
+    })
     return exam
   }
 

@@ -5,10 +5,14 @@ export interface QuestionSubmittedEvent extends ApiEvent<{
     payload: {
         questionId: string
         submissionDate: string
-        questionType: "multiple-choice" | "written" | "c-fun"
-        answers: string
-        mainReference: string | null
-        funReference: string | null
+    }
+}> {}
+
+export interface QuestionDeletedEvent extends ApiEvent<{
+    type: "exam.question.deleted",
+    payload: {
+        questionId: string
+        submissionDate: string
     }
 }> {}
 
@@ -17,15 +21,9 @@ export interface ExamCreatedEvent extends ApiEvent<{
     payload: {
         examId: string
         examTitle: string
-        examDescription: string
         examCreationDate: string
         authorId: string
         relatedLesson: string | null
-        questions: {
-            questionId: string
-            questionTitle: string
-            weight: number
-        }[]
     }
 }> {}
 

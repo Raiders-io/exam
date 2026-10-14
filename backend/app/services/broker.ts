@@ -1,7 +1,7 @@
 import { Broker } from "@yosone/broker"
 import { consume } from "@yosone/broker"
 import { LOGLEVEL } from "@yosone/broker"
-import type { QuestionSubmittedEvent} from "#events/examEvents"
+import type { QuestionDeletedEvent, QuestionSubmittedEvent} from "#events/examEvents"
 import type { ExamCreatedEvent} from "#events/examEvents"
 import type { ExamPaperPassedEvent} from "#events/examEvents"
 
@@ -17,6 +17,10 @@ console.log("Log level: " + Broker.getLogLevel())
 
 const consumeExam = consume("examauthoring-stream").
 on("exam.question.submitted", async (event: QuestionSubmittedEvent) => {
+    console.log("Received event: " + event.type)
+    console.log("Payload: " + JSON.stringify(event.payload))
+})
+.on("exam.question.deleted", async (event: QuestionDeletedEvent) => {
     console.log("Received event: " + event.type)
     console.log("Payload: " + JSON.stringify(event.payload))
 })
