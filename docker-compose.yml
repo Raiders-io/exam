@@ -54,6 +54,22 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  redis:
+    container_name: exam-redis
+    image: redis:8.10-alpine3.23
+    environment:
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_POST: ${REDIS_PORT}
+    networks:
+      - default-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
 networks:
   default-network:
     driver: bridge
