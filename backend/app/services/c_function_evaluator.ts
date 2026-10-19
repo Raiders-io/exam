@@ -179,12 +179,11 @@ export async function compareCFunctionOutputs(
   userFunctionCode: string,
   referenceFunctionCode: string
 ): Promise<boolean> {
-  if (
-    mainCode.length > MAX_SOURCE_LENGTH ||
-    userFunctionCode.length > MAX_SOURCE_LENGTH ||
-    referenceFunctionCode.length > MAX_SOURCE_LENGTH
-  ) {
+  if (mainCode.length > MAX_SOURCE_LENGTH || referenceFunctionCode.length > MAX_SOURCE_LENGTH) {
     throw new Error('C source exceeds the allowed size')
+  }
+  if (userFunctionCode.length > MAX_SOURCE_LENGTH) {
+    return false
   }
 
   const directory = await mkdtemp(join(tmpdir(), 'exam-c-function-'))
@@ -200,15 +199,25 @@ export async function compareCFunctionOutputs(
       writeFile(userSource, `${mainCode}\n${userFunctionCode}`, 'utf8'),
       writeFile(referenceSource, `${mainCode}\n${referenceFunctionCode}`, 'utf8'),
     ])
-    await Promise.all([compile(userSource, userWasm), compile(referenceSource, referenceWasm)])
+
+    await compile(referenceSource, referenceWasm)
+    try {
+      await compile(userSource, userWasm)
+    } catch {
+      return false
+    }
+
     const [userModule, referenceModule] = await Promise.all([
       readFile(userWasm),
       readFile(referenceWasm),
     ])
-    const [userResult, referenceResult] = await Promise.all([
-      runWasm(userModule, userOutput),
-      runWasm(referenceModule, referenceOutput),
-    ])
+    const referenceResult = await runWasm(referenceModule, referenceOutput)
+    let userResult: string
+    try {
+      userResult = await runWasm(userModule, userOutput)
+    } catch {
+      return false
+    }
 
     return userResult === referenceResult
   } finally {
