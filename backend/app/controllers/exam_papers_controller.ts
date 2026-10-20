@@ -49,7 +49,9 @@ export default class ExamPapersController {
     })
 
     // Get all questions for this exam and create answer records
-    const examsQuestions = await ExamsQuestion.query().where('exam_id', examId)
+    const examsQuestions = await ExamsQuestion.query()
+      .where('exam_id', examId)
+      .orderBy('position', 'asc')
 
     for (const examQuestion of examsQuestions) {
       await ExamPaperAnswer.create({
@@ -75,7 +77,7 @@ export default class ExamPapersController {
       .preload('exam')
       .preload('answers', (query: any) => {
         query.preload('examsQuestion', (q: any) => {
-          q.preload('question')
+          q.preload('question').orderBy('position', 'asc')
         })
       })
       .first()
@@ -83,6 +85,12 @@ export default class ExamPapersController {
     if (!examPaper) {
       return { error: 'Exam paper not found' }
     }
+
+    examPaper.answers.sort(
+      (left, right) =>
+        (left.examsQuestion.position ?? 0) -
+        (right.examsQuestion.position ?? 0)
+    )
 
     return {
       id: examPaper.id,
