@@ -10,17 +10,28 @@ export default class ExamAuthoringsController {
    * Display a list of resource
    */
   async index({}: HttpContext) {
-    const exams = await Exam.all()
-    return exams
+    const exams = await Exam.query().preload('author')
+
+    return exams.map((exam) => ({
+      id: exam.id,
+      title: exam.title,
+      description: exam.description,
+      createdAt: exam.createdAt?.toISO() ?? null,
+      updatedAt: exam.updatedAt?.toISO() ?? null,
+      authorId: exam.userId,
+      authorNickname: exam.author?.fullName ?? null,
+      tags: exam.tags ?? [],
+    }))
   }
 
   /**
    * Handle form submission for the create action
    */
-  async store({ request }: HttpContext) {
+  async store({ request, userId }: HttpContext) {
     const {
       title,
       description,
+      tags,
       lesson_related_id: lessonRelatedId,
       questions,
     } = await request.validateUsing(createExamValidator)
@@ -29,6 +40,8 @@ export default class ExamAuthoringsController {
       title,
       description: description ?? null,
       lessonRelatedId: lessonRelatedId ?? null,
+      userId,
+      tags: tags ?? [],
     })
 
     // Attach questions with their position and points
@@ -56,7 +69,7 @@ export default class ExamAuthoringsController {
         examId: exam.id,
         examTitle: exam.title,
         examCreationDate: new Date().toISOString(),
-        authorId: "author-id-placeholder",
+        authorId: userId,
         relatedLesson: exam.lessonRelatedId,
       }
     })
