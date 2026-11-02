@@ -134,9 +134,9 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/exam').listExamsValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/exam_authorings_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_authorings_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exam_authorings_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'exam_authorings.store': {

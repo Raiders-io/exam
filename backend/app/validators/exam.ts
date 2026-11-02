@@ -15,4 +15,10 @@ export const createExamValidator = vine.create({
   ),
 })
 
+export const listExamsValidator = vine.create({
+  page: vine.number().withoutDecimals().min(1).optional(),
+  limit: vine.number().withoutDecimals().min(1).max(50).optional(),
+  q: vine.string().trim().maxLength(200).optional(),
+})
+
 export type CreateExamPayload = Infer<typeof createExamValidator>

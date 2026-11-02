@@ -1,7 +1,7 @@
 import Exam from '#models/exam'
 import Question from '#models/question'
 import type { HttpContext } from '@adonisjs/core/http'
-import { createExamValidator } from '#validators/exam'
+import { createExamValidator, listExamsValidator } from '#validators/exam'
 import { randomUUID } from 'node:crypto'
 import { publish } from '@yosone/broker'
 
@@ -9,19 +9,38 @@ export default class ExamAuthoringsController {
   /**
    * Display a list of resource
    */
-  async index({}: HttpContext) {
-    const exams = await Exam.query().preload('author')
+  async index({ request }: HttpContext) {
+    const { page = 1, limit = 10, q = '' } = await request.validateUsing(listExamsValidator, {
+      data: request.qs(),
+    })
 
-    return exams.map((exam) => ({
-      id: exam.id,
-      title: exam.title,
-      description: exam.description,
-      createdAt: exam.createdAt?.toISO() ?? null,
-      updatedAt: exam.updatedAt?.toISO() ?? null,
-      authorId: exam.userId,
-      authorNickname: exam.author?.fullName ?? null,
-      tags: exam.tags ?? [],
-    }))
+    const exams = await Exam.query()
+      .if(q.length > 0, (query) => {
+        query.where((builder) => {
+          builder.whereILike('title', `%${q}%`).orWhereILike('description', `%${q}%`)
+        })
+      })
+      .preload('author')
+      .orderBy('created_at', 'desc')
+      .paginate(page, limit)
+
+    return {
+      data: exams.all().map((exam) => ({
+        id: exam.id,
+        title: exam.title,
+        description: exam.description,
+        createdAt: exam.createdAt?.toISO() ?? null,
+        updatedAt: exam.updatedAt?.toISO() ?? null,
+        authorId: exam.userId,
+        authorNickname: exam.author?.fullName ?? null,
+        tags: exam.tags ?? [],
+      })),
+      meta: {
+        total: exams.getMeta().total,
+        page,
+        limit,
+      },
+    }
   }
 
   /**

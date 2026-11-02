@@ -77,7 +77,7 @@ export class ExamPaperSchema extends BaseModel {
 }
 
 export class ExamSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'lessonRelatedId', 'questions', 'title', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'description', 'id', 'lessonRelatedId', 'questions', 'tags', 'title', 'updatedAt', 'userId'] as const
   $columns = ExamSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
@@ -89,6 +89,8 @@ export class ExamSchema extends BaseModel {
   declare lessonRelatedId: string | null
   @column()
   declare questions: any | null
+  @column()
+  declare tags: any | null
   @column()
   declare title: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
