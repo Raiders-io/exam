@@ -8,6 +8,7 @@ import type Question from '#models/question'
 import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
 import { compareCFunctionOutputs } from '#services/c_function_evaluator'
 import { publish } from '@yosone/broker'
+import { EXAM_PAPER_SUBMITTED_STREAM, type ExamPaperSubmittedEvent } from '#events/examEvents'
 
 export default class ExamPapersController {
   /**
@@ -120,6 +121,7 @@ export default class ExamPapersController {
     const examPaper = await ExamPaper.query()
       .where('id', params.id)
       .where('user_id', authenticatedUserId)
+      .preload('exam')
       .first()
 
     if (!examPaper) {
@@ -176,22 +178,29 @@ export default class ExamPapersController {
         await answer.save()
       }
 
-      examPaper.score = Math.floor((score / totalPoints) * 100)
+      const scorePercent = totalPoints > 0 ? Math.floor((score / totalPoints) * 100) : 0
+      const completedAt = DateTime.now()
+      examPaper.score = scorePercent
       examPaper.totalPoints = totalPoints
       examPaper.status = 'submitted'
-      examPaper.completedAt = DateTime.now()
+      examPaper.completedAt = completedAt
       await examPaper.save()
-    }
-    publish("exam-paper-passed-stream", {
-      type: "exam.paper.passed",
-      payload: {
-        examId: examPaper.examId,
-        examTitle: examPaper.exam?.title ?? "Unknown Title",
-        examPaperDate: new Date().toISOString(),
-        studentId: authenticatedUserId,
-        score: examPaper.score,
+
+      const event: ExamPaperSubmittedEvent = {
+        type: "exam.paper.submitted",
+        payload: {
+          examPaperId: examPaper.id,
+          examId: examPaper.examId,
+          examTitle: examPaper.exam?.title ?? "Untitled exam",
+          completedAt: completedAt.toISO() ?? completedAt.toJSDate().toISOString(),
+          studentId: authenticatedUserId,
+          scorePercent,
+          earnedPoints: score,
+          totalPoints,
+        },
       }
-    })
+      publish(EXAM_PAPER_SUBMITTED_STREAM, event)
+    }
     return {
       success: true,
       score: examPaper.score,

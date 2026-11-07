@@ -9,7 +9,7 @@ Events created :
 - `exam.question.submitted`
 - `exam.question.deleted`
 - `exam.created`
-- `exam.paper.passed`
+- `exam.paper.submitted`
 
 ## `exam.question.submitted`
 
@@ -53,18 +53,25 @@ payload :
 }
 ```
 
-## `exam.paper.passed`
+## `exam.paper.submitted`
 
-Published when an exam is passed.
+Published after an exam paper has been graded and saved. Draft answer updates do not publish this event.
 
-payload :
+Stream: `exam-paper-submitted-stream`
+
+Payload:
 
 ```json
 {
-  examId: examPaper.examId,
-  examtitle: examPaper.exam?.title ?? "Unknown Title",
-  examPaperDate: ,
-  studentId: ,
-  score: examPaper.score,
+  "examPaperId": "<exam paper UUID>",
+  "examId": "<exam UUID>",
+  "examTitle": "<title snapshot>",
+  "completedAt": "<ISO 8601 timestamp>",
+  "studentId": "<user UUID>",
+  "scorePercent": 85,
+  "earnedPoints": 17,
+  "totalPoints": 20
 }
 ```
+
+`scorePercent` is an integer from 0 to 100 (0 when the exam has no points). `earnedPoints` and `totalPoints` are the raw grading values. `examPaperId` is stable for a submission and should be used by consumers as an idempotency key.

@@ -27,13 +27,17 @@ export interface ExamCreatedEvent extends ApiEvent<{
     }
 }> {}
 
-export interface ExamPaperPassedEvent extends ApiEvent<{
-    type: "exam.paper.passed",
-    payload: {
-        examId: string
-        examTitle: string
-        examPaperDate: string
-        studentId: string
-        score: number
-    }
-}> {}
+export const EXAM_PAPER_SUBMITTED_STREAM = "exam-paper-submitted-stream"
+
+export interface ExamPaperSubmittedEvent extends ApiEvent<{
+    examPaperId: string
+    examId: string
+    examTitle: string
+    completedAt: string
+    studentId: string
+    scorePercent: number
+    earnedPoints: number
+    totalPoints: number
+}> {
+    type: "exam.paper.submitted"
+}

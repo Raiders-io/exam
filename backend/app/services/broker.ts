@@ -3,7 +3,7 @@ import { consume } from "@yosone/broker"
 import { LOGLEVEL } from "@yosone/broker"
 import type { QuestionDeletedEvent, QuestionSubmittedEvent} from "#events/examEvents"
 import type { ExamCreatedEvent} from "#events/examEvents"
-import type { ExamPaperPassedEvent} from "#events/examEvents"
+import { EXAM_PAPER_SUBMITTED_STREAM } from "#events/examEvents"
 
 export const initBroker = () => {
 Broker.init({
@@ -28,9 +28,12 @@ on("exam.question.submitted", async (event: QuestionSubmittedEvent) => {
     console.log("Received event: " + event.type)
     console.log("Payload: " + JSON.stringify(event.payload))
 })
-.on("exam.paper.passed", async (event: ExamPaperPassedEvent) => {
+consumeExam.start()
+
+consume(EXAM_PAPER_SUBMITTED_STREAM)
+.on("exam.paper.submitted", async (event) => {
     console.log("Received event: " + event.type)
     console.log("Payload: " + JSON.stringify(event.payload))
 })
-consumeExam.start()
+.start()
 }
