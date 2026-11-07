@@ -69,7 +69,7 @@ export interface Registry {
   }
   'questions.index': {
     methods: ["GET","HEAD"]
-    pattern: '/questions'
+    pattern: '/api/v1/questions'
     types: {
       body: {}
       paramsTuple: []
@@ -81,7 +81,7 @@ export interface Registry {
   }
   'questions.store': {
     methods: ["POST"]
-    pattern: '/questions'
+    pattern: '/api/v1/questions'
     types: {
       body: ExtractBody<InferInput<(typeof import('#validators/question').createQuestionValidator)>>
       paramsTuple: []
@@ -93,7 +93,7 @@ export interface Registry {
   }
   'questions.show': {
     methods: ["GET","HEAD"]
-    pattern: '/questions/:id'
+    pattern: '/api/v1/questions/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -105,7 +105,7 @@ export interface Registry {
   }
   'questions.update': {
     methods: ["PUT","PATCH"]
-    pattern: '/questions/:id'
+    pattern: '/api/v1/questions/:id'
     types: {
       body: ExtractBody<InferInput<(typeof import('#validators/question').updateQuestionValidator)>>
       paramsTuple: [ParamValue]
@@ -117,7 +117,7 @@ export interface Registry {
   }
   'questions.destroy': {
     methods: ["DELETE"]
-    pattern: '/questions/:id'
+    pattern: '/api/v1/questions/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -129,7 +129,7 @@ export interface Registry {
   }
   'exam_authorings.index': {
     methods: ["GET","HEAD"]
-    pattern: '/exam-authorings'
+    pattern: '/api/v1/exam-authorings'
     types: {
       body: {}
       paramsTuple: []
@@ -141,7 +141,7 @@ export interface Registry {
   }
   'exam_authorings.store': {
     methods: ["POST"]
-    pattern: '/exam-authorings'
+    pattern: '/api/v1/exam-authorings'
     types: {
       body: ExtractBody<InferInput<(typeof import('#validators/exam').createExamValidator)>>
       paramsTuple: []
@@ -153,7 +153,7 @@ export interface Registry {
   }
   'exam_authorings.show': {
     methods: ["GET","HEAD"]
-    pattern: '/exam-authorings/:id'
+    pattern: '/api/v1/exam-authorings/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -165,7 +165,7 @@ export interface Registry {
   }
   'exam_authorings.update': {
     methods: ["PUT","PATCH"]
-    pattern: '/exam-authorings/:id'
+    pattern: '/api/v1/exam-authorings/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -177,7 +177,7 @@ export interface Registry {
   }
   'exam_authorings.destroy': {
     methods: ["DELETE"]
-    pattern: '/exam-authorings/:id'
+    pattern: '/api/v1/exam-authorings/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -189,7 +189,7 @@ export interface Registry {
   }
   'exam_papers.index': {
     methods: ["GET","HEAD"]
-    pattern: '/exam-papers'
+    pattern: '/api/v1/exam-papers'
     types: {
       body: {}
       paramsTuple: []
@@ -201,7 +201,7 @@ export interface Registry {
   }
   'exam_papers.store': {
     methods: ["POST"]
-    pattern: '/exam-papers'
+    pattern: '/api/v1/exam-papers'
     types: {
       body: ExtractBody<InferInput<(typeof import('#validators/exam_paper').createExamPaperValidator)>>
       paramsTuple: []
@@ -213,7 +213,7 @@ export interface Registry {
   }
   'exam_papers.show': {
     methods: ["GET","HEAD"]
-    pattern: '/exam-papers/:id'
+    pattern: '/api/v1/exam-papers/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -225,7 +225,7 @@ export interface Registry {
   }
   'exam_papers.update': {
     methods: ["PUT","PATCH"]
-    pattern: '/exam-papers/:id'
+    pattern: '/api/v1/exam-papers/:id'
     types: {
       body: ExtractBody<InferInput<(typeof import('#validators/exam_paper').updateExamPaperValidator)>>
       paramsTuple: [ParamValue]
@@ -237,7 +237,7 @@ export interface Registry {
   }
   'exam_papers.destroy': {
     methods: ["DELETE"]
-    pattern: '/exam-papers/:id'
+    pattern: '/api/v1/exam-papers/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
@@ -249,7 +249,7 @@ export interface Registry {
   }
   'exam_authorings.show_question': {
     methods: ["GET","HEAD"]
-    pattern: '/exam-authorings/questions/:id'
+    pattern: '/api/v1/exam-authorings/questions/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]

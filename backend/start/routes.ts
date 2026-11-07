@@ -40,4 +40,5 @@ router
     router.resource('exam-papers', controllers.ExamPapers).apiOnly()
     router.get('exam-authorings/questions/:id', [controllers.ExamAuthorings, 'showQuestion'])
   })
+  .prefix('/api/v1')
   .use(middleware.verifyToken())
