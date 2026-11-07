@@ -28,6 +28,7 @@ services:
     networks:
       - default-network
       - public-network
+      - api-network
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -76,6 +77,8 @@ networks:
     internal: true
   public-network:
     driver: bridge
+    external: true
+  api-network:
     external: true
 volumes:
   postgresql-data:
