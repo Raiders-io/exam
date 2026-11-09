@@ -4,8 +4,6 @@ services:
     container_name: exam_api
     build:
       context: ./backend/
-    ports:
-      - "${PORT}:3333"
     depends_on:
       postgresql:
         condition: service_healthy
@@ -30,9 +28,6 @@ services:
     networks:
       - default-network
       - api-network
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
 
   postgresql:
     container_name: exam-postgres
