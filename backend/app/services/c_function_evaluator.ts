@@ -130,7 +130,7 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
     ],
     { timeout: TIMEOUT_MS, maxBuffer: 1024 * 1024 }
   )
-  const { stdout } = await execFileAsync('llvm-nm-14', ['-u', outputPath], {
+  const { stdout } = await execFileAsync('llvm-nm', ['-u', outputPath], {
     timeout: TIMEOUT_MS,
     maxBuffer: 1024 * 1024,
   })

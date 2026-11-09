@@ -8,7 +8,7 @@ import type Question from '#models/question'
 import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
 import { compareCFunctionOutputs } from '#services/c_function_evaluator'
 import { publish } from '@yosone/broker'
-import { EXAM_PAPER_SUBMITTED_STREAM, type ExamPaperSubmittedEvent } from '#events/examEvents'
+import { EXAM_PAPER_SUBMITTED_STREAM, type ExamPaperSubmittedEvent } from '#services/exam_event_contracts'
 
 export default class ExamPapersController {
   /**

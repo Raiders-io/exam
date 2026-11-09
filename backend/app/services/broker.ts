@@ -1,9 +1,9 @@
 import { Broker } from "@yosone/broker"
 import { consume } from "@yosone/broker"
 import { LOGLEVEL } from "@yosone/broker"
-import type { QuestionDeletedEvent, QuestionSubmittedEvent} from "#events/examEvents"
-import type { ExamCreatedEvent} from "#events/examEvents"
-import { EXAM_PAPER_SUBMITTED_STREAM } from "#events/examEvents"
+import type { QuestionDeletedEvent, QuestionSubmittedEvent } from '#services/exam_event_contracts'
+import type { ExamCreatedEvent } from '#services/exam_event_contracts'
+import { EXAM_PAPER_SUBMITTED_STREAM } from '#services/exam_event_contracts'
 
 export const initBroker = () => {
 Broker.init({

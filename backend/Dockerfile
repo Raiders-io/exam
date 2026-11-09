@@ -15,12 +15,8 @@ RUN npm ci
 FROM deps AS dev
 ENV NODE_ENV=development
 
-COPY ./start.sh /
-RUN chmod +x /start.sh
-
 COPY . .
 
-ENTRYPOINT ["/start.sh"]
 CMD ["npm", "run", "dev"]
 
 # ----------------------------
@@ -40,6 +36,9 @@ RUN npm ci --omit=dev
 FROM base AS production
 # FROM dhi.io/node:24-alpine AS production
 ENV NODE_ENV=production
+
+# C function questions are compiled and validated at runtime.
+RUN apk add --no-cache clang22 llvm lld22 wasi-libc
 
 COPY --from=build /app/build ./
 COPY --from=build /app/node_modules ./node_modules
