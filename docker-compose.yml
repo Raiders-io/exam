@@ -4,6 +4,7 @@ services:
     container_name: exam_api
     build:
       context: ./backend/
+      target: production # production or dev
     depends_on:
       postgresql:
         condition: service_healthy
@@ -44,7 +45,8 @@ services:
     networks:
       - default-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready", "-U", "${DB_USER}", "-d", "${DB_DATABASE}"]
+      test:
+        ["CMD-SHELL", "pg_isready", "-U", "${DB_USER}", "-d", "${DB_DATABASE}"]
       interval: 30s
       timeout: 60s
       retries: 5

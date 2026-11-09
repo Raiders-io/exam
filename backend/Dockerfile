@@ -1,36 +1,48 @@
-FROM node:lts-bookworm-slim AS base
+FROM node:24.16.0-alpine3.24 AS base
 
-RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
 
 # ----------------------------
-# Stage 1: Install all dependencies
+# Stage : Install all dependencies
 # ----------------------------
 FROM base AS deps
-WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
 # ----------------------------
-# Stage 2: Build the application
+# Stage : Development runtime
+# ----------------------------
+FROM deps AS dev
+ENV NODE_ENV=development
+
+COPY ./start.sh /
+RUN chmod +x /start.sh
+
+COPY . .
+
+ENTRYPOINT ["/start.sh"]
+CMD ["npm", "run", "dev"]
+
+# ----------------------------
+# Stage : Build the application
 # ----------------------------
 FROM deps AS build
-WORKDIR /app
+
 COPY . .
-RUN chmod +x setup.sh
-EXPOSE 3333
-RUN apt-get update && apt-get install -y postgresql-client clang lld libclang-rt-14-dev-wasm32 wasi-libc binutils
-# RUN node ace build
-ENTRYPOINT ["sh" , "/app/setup.sh"]
+RUN node ace build
+# Remove dev dependencies after build to reduce image size
+COPY package*.json ./
+RUN npm ci --omit=dev
 
-# # ----------------------------
-# # Stage 3: Production runtime
-# # ----------------------------
-# FROM base AS production
-# WORKDIR /app
-# ENV NODE_ENV=production
+# ----------------------------
+# Stage : Production runtime
+# ----------------------------
+FROM base AS production
+# FROM dhi.io/node:24-alpine AS production
+ENV NODE_ENV=production
 
-# COPY --from=build /app/build ./
-# RUN npm ci --omit=dev
+COPY --from=build /app/build ./
+COPY --from=build /app/node_modules ./node_modules
+COPY entrypoint.mjs ./
 
-# EXPOSE 3333
-# CMD ["node", "bin/server.js"]
+ENTRYPOINT ["node", "entrypoint.mjs"]
