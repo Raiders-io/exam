@@ -10,7 +10,7 @@ export default class ExamAuthoringsController {
    * Display a list of resource
    */
   async index({ request }: HttpContext) {
-    const { page = 1, limit = 10, q = '' } = await request.validateUsing(listExamsValidator, {
+    const { page = 1, limit = 10, q = '', lesson_related_id: lessonRelatedId } = await request.validateUsing(listExamsValidator, {
       data: request.qs(),
     })
 
@@ -19,6 +19,9 @@ export default class ExamAuthoringsController {
         query.where((builder) => {
           builder.whereILike('title', `%${q}%`).orWhereILike('description', `%${q}%`)
         })
+      })
+      .if(lessonRelatedId, (query) => {
+        query.where('lesson_related_id', lessonRelatedId!)
       })
       .preload('author')
       .orderBy('created_at', 'desc')
@@ -33,6 +36,7 @@ export default class ExamAuthoringsController {
         updatedAt: exam.updatedAt?.toISO() ?? null,
         authorId: exam.userId,
         authorNickname: exam.author?.fullName ?? null,
+        lessonRelatedId: exam.lessonRelatedId,
         tags: exam.tags ?? [],
       })),
       meta: {
