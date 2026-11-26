@@ -11,6 +11,10 @@ const TIMEOUT_MS = 2_000
 const WASI_SYSROOT_CANDIDATES = [
   {
     root: '/usr/share/wasi-sysroot',
+    include: '/usr/share/wasi-sysroot/include/wasm32-wasip1',
+  },
+  {
+    root: '/usr/share/wasi-sysroot',
     include: '/usr/share/wasi-sysroot/include',
   },
   {
@@ -22,9 +26,19 @@ const WASI_SYSROOT_CANDIDATES = [
     include: '/usr/lib/wasm32-wasi/include',
   },
 ]
-const ALLOWED_WASI_IMPORTS = new Set([
-  'fd_write',
-])
+const WASI_MODULE = 'wasi_snapshot_preview1'
+
+type WasmImportEntry = { module: string; name: string; kind: string }
+const wasmApi = (
+  globalThis as typeof globalThis & {
+    WebAssembly: {
+      Module: {
+        new (bytes: Buffer): unknown
+        imports(module: unknown): WasmImportEntry[]
+      }
+    }
+  }
+).WebAssembly
 
 type WasmWorkerResult = { output: string } | { error: string }
 
@@ -93,6 +107,10 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
         { root: configuredSysroot, include: join(configuredSysroot, 'include') },
         {
           root: configuredSysroot,
+          include: join(configuredSysroot, 'include', 'wasm32-wasip1'),
+        },
+        {
+          root: configuredSysroot,
           include: join(configuredSysroot, 'include', 'wasm32-wasi'),
         },
       ]
@@ -118,7 +136,7 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
   await execFileAsync(
     'clang',
     [
-      '--target=wasm32-wasi',
+      '--target=wasm32-wasip1',
       `--sysroot=${wasiPaths.root}`,
       `-isystem${wasiPaths.include}`,
       '-Wall',
@@ -130,18 +148,17 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
     ],
     { timeout: TIMEOUT_MS, maxBuffer: 1024 * 1024 }
   )
-  const { stdout } = await execFileAsync('llvm-nm', ['-u', outputPath], {
-    timeout: TIMEOUT_MS,
-    maxBuffer: 1024 * 1024,
-  })
-  const symbols = stdout
-    .split('\n')
-    .map((line) => line.trim().split(/\s+/).pop())
-    .filter((symbol): symbol is string => Boolean(symbol))
-    .filter((symbol) => !ALLOWED_WASI_IMPORTS.has(symbol))
+  const compiledModule = new wasmApi.Module(await readFile(outputPath))
+  const disallowedImports = wasmApi.Module.imports(compiledModule).filter(
+    (entry) => entry.module !== WASI_MODULE
+  )
 
-  if (symbols.length > 0) {
-    throw new Error(`Unsupported WASI imports: ${symbols.join(', ')}`)
+  if (disallowedImports.length > 0) {
+    throw new Error(
+      `Unsupported imports: ${disallowedImports
+        .map((entry) => `${entry.module}.${entry.name}`)
+        .join(', ')}`
+    )
   }
 }
 

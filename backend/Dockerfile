@@ -38,7 +38,7 @@ FROM base AS production
 ENV NODE_ENV=production
 
 # C function questions are compiled and validated at runtime.
-RUN apk add --no-cache clang22 llvm lld22 wasi-libc
+RUN apk add --no-cache clang22 llvm lld22 wasi-libc wasi-compiler-rt
 
 COPY --from=build /app/build ./
 COPY --from=build /app/node_modules ./node_modules
