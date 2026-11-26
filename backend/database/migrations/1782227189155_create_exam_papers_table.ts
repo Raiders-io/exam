@@ -22,7 +22,6 @@ export default class extends BaseSchema {
       table.timestamp('updated_at')
 
       // Foreign keys
-      table.foreign('user_id').references('id').inTable('users').onDelete('CASCADE')
       table.foreign('exam_id').references('id').inTable('exams').onDelete('CASCADE')
     })
   }
