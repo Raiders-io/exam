@@ -27,6 +27,9 @@ const WASI_SYSROOT_CANDIDATES = [
   },
 ]
 const WASI_MODULE = 'wasi_snapshot_preview1'
+const ALLOWED_WASI_IMPORTS = new Set(['fd_write', 'proc_exit'])
+const FORBIDDEN_C_IDENTIFIERS =
+  /\b(printf|fprintf|sprintf|snprintf|vprintf|vfprintf|vsprintf|vsnprintf|puts|fputs|putchar|fputc|putc|fwrite|fflush|scanf|fscanf|sscanf|getchar|gets|fgets|fread|read|open|close|system|popen|fork|execv|execve|execl|execvp|execle|socket|connect|send|recv|bind|listen|accept)\b/
 
 type WasmImportEntry = { module: string; name: string; kind: string }
 const wasmApi = (
@@ -150,7 +153,7 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
   )
   const compiledModule = new wasmApi.Module(await readFile(outputPath))
   const disallowedImports = wasmApi.Module.imports(compiledModule).filter(
-    (entry) => entry.module !== WASI_MODULE
+    (entry) => entry.module !== WASI_MODULE || !ALLOWED_WASI_IMPORTS.has(entry.name)
   )
 
   if (disallowedImports.length > 0) {
@@ -175,6 +178,19 @@ async function compileSources(
   return outputPath
 }
 
+function normalizeOutput(output: string): string {
+  return output.replace(/\r\n/g, '\n')
+}
+
+function assertWriteOnlySource(...sources: string[]) {
+  const source = sources.join('\n')
+  if (FORBIDDEN_C_IDENTIFIERS.test(source)) {
+    throw new Error(
+      'Only write() is allowed for C function output. Remove other standard library calls.'
+    )
+  }
+}
+
 export async function validateCFunctionSources(
   mainCode: string,
   referenceFunctionCode: string
@@ -182,6 +198,8 @@ export async function validateCFunctionSources(
   if (mainCode.length > MAX_SOURCE_LENGTH || referenceFunctionCode.length > MAX_SOURCE_LENGTH) {
     throw new Error('C source exceeds the allowed size')
   }
+
+  assertWriteOnlySource(mainCode, referenceFunctionCode)
 
   const directory = await mkdtemp(join(tmpdir(), 'exam-c-authoring-'))
   try {
@@ -200,6 +218,11 @@ export async function compareCFunctionOutputs(
     throw new Error('C source exceeds the allowed size')
   }
   if (userFunctionCode.length > MAX_SOURCE_LENGTH) {
+    return false
+  }
+  try {
+    assertWriteOnlySource(mainCode, referenceFunctionCode, userFunctionCode)
+  } catch {
     return false
   }
 
@@ -228,10 +251,10 @@ export async function compareCFunctionOutputs(
       readFile(userWasm),
       readFile(referenceWasm),
     ])
-    const referenceResult = await runWasm(referenceModule, referenceOutput)
+    const referenceResult = normalizeOutput(await runWasm(referenceModule, referenceOutput))
     let userResult: string
     try {
-      userResult = await runWasm(userModule, userOutput)
+      userResult = normalizeOutput(await runWasm(userModule, userOutput))
     } catch {
       return false
     }

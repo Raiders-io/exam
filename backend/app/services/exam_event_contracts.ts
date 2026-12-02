@@ -33,6 +33,7 @@ export interface ExamPaperSubmittedEvent extends ApiEvent<{
   examPaperId: string
   examId: string
   examTitle: string
+  lessonRelatedId: string | null
   completedAt: string
   studentId: string
   scorePercent: number

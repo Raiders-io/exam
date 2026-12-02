@@ -105,7 +105,16 @@ export default class ExamAuthoringsController {
   async show({ params }: HttpContext) {
     const exam = await Exam.find(params.id)
     if (!exam) return { error: 'Exam not found' }
-    return exam
+    return {
+      id: exam.id,
+      title: exam.title,
+      description: exam.description,
+      createdAt: exam.createdAt?.toISO() ?? null,
+      updatedAt: exam.updatedAt?.toISO() ?? null,
+      authorId: exam.userId,
+      lessonRelatedId: exam.lessonRelatedId ?? null,
+      tags: exam.tags ?? [],
+    }
   }
 
   async showQuestion({ params }: HttpContext) {

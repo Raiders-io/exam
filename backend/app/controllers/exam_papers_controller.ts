@@ -106,6 +106,7 @@ export default class ExamPapersController {
             id: examPaper.exam.id,
             title: examPaper.exam.title,
             description: examPaper.exam.description,
+            lessonRelatedId: examPaper.exam.lessonRelatedId ?? null,
           }
         : null,
       answers: examPaper.answers,
@@ -192,6 +193,7 @@ export default class ExamPapersController {
           examPaperId: examPaper.id,
           examId: examPaper.examId,
           examTitle: examPaper.exam?.title ?? "Untitled exam",
+          lessonRelatedId: examPaper.exam?.lessonRelatedId ?? null,
           completedAt: completedAt.toISO() ?? completedAt.toJSDate().toISOString(),
           studentId: authenticatedUserId,
           scorePercent,

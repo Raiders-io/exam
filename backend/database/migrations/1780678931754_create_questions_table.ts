@@ -19,6 +19,8 @@ export default class extends BaseSchema {
       table.json('good_answers').nullable()
       table.json('bad_answers').nullable()
       table.text('starter_code').nullable()
+      table.text('reference_code').nullable()
+      table.text('description').nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

@@ -22,7 +22,9 @@ export default class QuestionsController {
 
     if (body.questionType === 'C_FUNCTION') {
       if (!body.starterCode || !body.referenceCode) {
-        throw new Error('C function question requires main and reference function code')
+        throw new Error(
+          'C function question requires main code and reference function code'
+        )
       }
       await validateCFunctionSources(body.starterCode, body.referenceCode)
     }
@@ -34,6 +36,7 @@ export default class QuestionsController {
       badAnswers: body.badAnswers ? JSON.stringify(body.badAnswers) : JSON.stringify([]),
       starterCode: body.starterCode || null,
       referenceCode: body.referenceCode || null,
+      description: body.description ?? null,
     })
 
     publish("question-submitted-stream", {
@@ -74,11 +77,14 @@ export default class QuestionsController {
     question.badAnswers = body.badAnswers ?? question.badAnswers
     question.starterCode = body.starterCode ?? question.starterCode
     question.referenceCode = body.referenceCode ?? question.referenceCode
+    question.description = body.description ?? question.description
 
     const nextQuestionType = body.questionType ?? question.questionType
     if (nextQuestionType === 'C_FUNCTION') {
       if (!question.starterCode || !question.referenceCode) {
-        throw new Error('C function question requires main and reference function code')
+        throw new Error(
+          'C function question requires main code and reference function code'
+        )
       }
       await validateCFunctionSources(question.starterCode, question.referenceCode)
     }
