@@ -50,7 +50,7 @@ Then initialize and start Exam:
 ./start.sh -i
 ```
 
-The setup script creates a default `.env` if none exists. The Exam API and its PostgreSQL database are started with Docker Compose. The API joins `api-network` so the gateway, Auth service, and shared Redis can reach it. In the generated environment, `AUTH_SERVICE_URL` resolves to `http://auth-service:3333` and Redis to `redis:6379` on that network. The API is reached through the gateway; its container port is not published on the host.
+The setup script creates a default `.env` if none exists. The Exam API and its PostgreSQL database are started with Docker Compose. The API joins `api-network` so the gateway, Auth service, and shared Redis can reach it. In the generated environment, `AUTH_SERVICE_URL` resolves to `http://auth-api:3333` and Redis to `redis:6379` on that network. The API is reached through the gateway; its container port is not published on the host.
 
 ## Useful commands
 
@@ -60,4 +60,4 @@ docker compose logs -f exam-api
 docker compose logs -f postgresql
 ```
 
-If Compose reports that `api-network` is missing, create it from Deployment with `make network` before starting Exam. If authenticated requests fail, check that Auth is running on `api-network` and that `AUTH_SERVICE_URL` is set to `http://auth-service:3333`.
+If Compose reports that `api-network` is missing, create it from Deployment with `make network` before starting Exam. If authenticated requests fail, check that Auth is running on `api-network` and that `AUTH_SERVICE_URL` is set to `http://auth-api:3333`.
