@@ -1,4 +1,4 @@
-import { ApiEvent } from '@yosone/broker'
+import { type ApiEvent } from '@yosone/broker'
 
 export interface QuestionSubmittedEvent extends ApiEvent<{
   type: 'exam.question.submitted'

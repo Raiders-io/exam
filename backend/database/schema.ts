@@ -8,7 +8,18 @@ import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
 export class AuthAccessTokenSchema extends BaseModel {
-  static $columns = ['abilities', 'createdAt', 'expiresAt', 'hash', 'id', 'lastUsedAt', 'name', 'tokenableId', 'type', 'updatedAt'] as const
+  static $columns = [
+    'abilities',
+    'createdAt',
+    'expiresAt',
+    'hash',
+    'id',
+    'lastUsedAt',
+    'name',
+    'tokenableId',
+    'type',
+    'updatedAt',
+  ] as const
   $columns = AuthAccessTokenSchema.$columns
   @column()
   declare abilities: string
@@ -33,7 +44,15 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class ExamPaperAnswerSchema extends BaseModel {
-  static $columns = ['answer', 'createdAt', 'examPaperId', 'examsQuestionId', 'id', 'isCorrect', 'updatedAt'] as const
+  static $columns = [
+    'answer',
+    'createdAt',
+    'examPaperId',
+    'examsQuestionId',
+    'id',
+    'isCorrect',
+    'updatedAt',
+  ] as const
   $columns = ExamPaperAnswerSchema.$columns
   @column()
   declare answer: string | null
@@ -52,7 +71,18 @@ export class ExamPaperAnswerSchema extends BaseModel {
 }
 
 export class ExamPaperSchema extends BaseModel {
-  static $columns = ['completedAt', 'createdAt', 'examId', 'id', 'score', 'startedAt', 'status', 'totalPoints', 'updatedAt', 'userId'] as const
+  static $columns = [
+    'completedAt',
+    'createdAt',
+    'examId',
+    'id',
+    'score',
+    'startedAt',
+    'status',
+    'totalPoints',
+    'updatedAt',
+    'userId',
+  ] as const
   $columns = ExamPaperSchema.$columns
   @column.dateTime()
   declare completedAt: DateTime | null
@@ -77,7 +107,17 @@ export class ExamPaperSchema extends BaseModel {
 }
 
 export class ExamSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'lessonRelatedId', 'questions', 'tags', 'title', 'updatedAt', 'userId'] as const
+  static $columns = [
+    'createdAt',
+    'description',
+    'id',
+    'lessonRelatedId',
+    'questions',
+    'tags',
+    'title',
+    'updatedAt',
+    'userId',
+  ] as const
   $columns = ExamSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
@@ -100,7 +140,15 @@ export class ExamSchema extends BaseModel {
 }
 
 export class ExamsQuestionSchema extends BaseModel {
-  static $columns = ['createdAt', 'examId', 'id', 'points', 'position', 'questionId', 'updatedAt'] as const
+  static $columns = [
+    'createdAt',
+    'examId',
+    'id',
+    'points',
+    'position',
+    'questionId',
+    'updatedAt',
+  ] as const
   $columns = ExamsQuestionSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
@@ -119,7 +167,18 @@ export class ExamsQuestionSchema extends BaseModel {
 }
 
 export class QuestionSchema extends BaseModel {
-  static $columns = ['badAnswers', 'createdAt', 'description', 'goodAnswers', 'id', 'questionType', 'referenceCode', 'starterCode', 'title', 'updatedAt'] as const
+  static $columns = [
+    'badAnswers',
+    'createdAt',
+    'description',
+    'goodAnswers',
+    'id',
+    'questionType',
+    'referenceCode',
+    'starterCode',
+    'title',
+    'updatedAt',
+  ] as const
   $columns = QuestionSchema.$columns
   @column()
   declare badAnswers: any | null

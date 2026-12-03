@@ -5,12 +5,11 @@ import { manyToMany } from '@adonisjs/lucid/orm'
 import { beforeCreate } from '@adonisjs/lucid/orm'
 import { randomUUID } from 'node:crypto'
 
-export enum QuestionType
-{
-    DEFAULT = 'DEFAULT',
-    MCQ = 'MCQ',
-    TEXT = 'TEXT',
-    C_FUNCTION = 'C_FUNCTION',
+export enum QuestionType {
+  DEFAULT = 'DEFAULT',
+  MCQ = 'MCQ',
+  TEXT = 'TEXT',
+  C_FUNCTION = 'C_FUNCTION',
 }
 
 export default class Question extends QuestionSchema {

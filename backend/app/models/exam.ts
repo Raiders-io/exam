@@ -10,7 +10,7 @@ export default class Exam extends ExamSchema {
     prepare: (value: string[] | null) => (value === null ? null : JSON.stringify(value)),
     consume: (value: unknown): string[] | null => {
       if (value === null || value === undefined) return null
-      const parsed = typeof value === "string" ? JSON.parse(value) : value
+      const parsed = typeof value === 'string' ? JSON.parse(value) : value
       return Array.isArray(parsed) ? parsed.map(String) : []
     },
   })

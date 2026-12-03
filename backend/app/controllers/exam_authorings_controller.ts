@@ -10,7 +10,12 @@ export default class ExamAuthoringsController {
    * Display a list of resource
    */
   async index({ request }: HttpContext) {
-    const { page = 1, limit = 10, q = '', lesson_related_id: lessonRelatedId } = await request.validateUsing(listExamsValidator, {
+    const {
+      page = 1,
+      limit = 10,
+      q = '',
+      lesson_related_id: lessonRelatedId,
+    } = await request.validateUsing(listExamsValidator, {
       data: request.qs(),
     })
 
@@ -86,15 +91,15 @@ export default class ExamAuthoringsController {
 
     // Reload exam with questions
     await exam.load('questions')
-    publish("exam-created-stream", {
-      type: "exam.created",
+    publish('exam-created-stream', {
+      type: 'exam.created',
       payload: {
         examId: exam.id,
         examTitle: exam.title,
         examCreationDate: new Date().toISOString(),
         authorId: userId,
         relatedLesson: exam.lessonRelatedId,
-      }
+      },
     })
     return exam
   }

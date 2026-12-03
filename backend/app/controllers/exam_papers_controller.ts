@@ -8,7 +8,10 @@ import type Question from '#models/question'
 import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
 import { compareCFunctionOutputs } from '#services/c_function_evaluator'
 import { publish } from '@yosone/broker'
-import { EXAM_PAPER_SUBMITTED_STREAM, type ExamPaperSubmittedEvent } from '#services/exam_event_contracts'
+import {
+  EXAM_PAPER_SUBMITTED_STREAM,
+  type ExamPaperSubmittedEvent,
+} from '#services/exam_event_contracts'
 
 export default class ExamPapersController {
   /**
@@ -88,9 +91,7 @@ export default class ExamPapersController {
     }
 
     examPaper.answers.sort(
-      (left, right) =>
-        (left.examsQuestion.position ?? 0) -
-        (right.examsQuestion.position ?? 0)
+      (left, right) => (left.examsQuestion.position ?? 0) - (right.examsQuestion.position ?? 0)
     )
 
     return {
@@ -188,11 +189,11 @@ export default class ExamPapersController {
       await examPaper.save()
 
       const event: ExamPaperSubmittedEvent = {
-        type: "exam.paper.submitted",
+        type: 'exam.paper.submitted',
         payload: {
           examPaperId: examPaper.id,
           examId: examPaper.examId,
-          examTitle: examPaper.exam?.title ?? "Untitled exam",
+          examTitle: examPaper.exam?.title ?? 'Untitled exam',
           lessonRelatedId: examPaper.exam?.lessonRelatedId ?? null,
           completedAt: completedAt.toISO() ?? completedAt.toJSDate().toISOString(),
           studentId: authenticatedUserId,
@@ -275,11 +276,7 @@ export default class ExamPapersController {
         throw new Error('C function question is missing its source code')
       }
 
-      return compareCFunctionOutputs(
-        question.starterCode,
-        userAnswer,
-        question.referenceCode,
-      )
+      return compareCFunctionOutputs(question.starterCode, userAnswer, question.referenceCode)
     }
 
     // DEFAULT question type
