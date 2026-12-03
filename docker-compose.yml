@@ -1,7 +1,7 @@
 services:
   exam-api:
-    image: exam_api:local
-    container_name: exam_api
+    image: exam-api:local
+    container_name: exam-api
     build:
       context: ./backend/
       target: production # production or dev
@@ -59,5 +59,8 @@ networks:
     internal: true
   api-network:
     external: true
+  monitoring-network:
+    external: true
+
 volumes:
   postgresql-data:
