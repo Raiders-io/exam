@@ -20,12 +20,12 @@ network:
 
 env:
 	@printf '$(INFO)==> Generating .env with $(SCRIPT)$(RESET)\n'
-	@chmod +x $(ENV_FILE_SCRIPT)
+	@chmod +x $(SCRIPT)
 	@$(SCRIPT) -i --env-only
 
 env-force:
 	@printf '$(INFO)==> Generating .env with $(SCRIPT) --force$(RESET)\n'
-	@chmod +x $(ENV_FILE_SCRIPT)
+	@chmod +x $(SCRIPT)
 	@$(SCRIPT) -i -f --env-only
 
 up: network env
