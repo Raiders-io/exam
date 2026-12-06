@@ -10,7 +10,7 @@ export default class ExamAuthoringsController {
    * Display a list of resource
    */
   async index({ request }: HttpContext) {
-    const { page = 1, limit = 10, q = '', lesson_related_id: lessonRelatedId } = await request.validateUsing(listExamsValidator, {
+    const { page = 1, limit = 10, q = '', lesson_related_id: lessonRelatedId, author_id: authorId } = await request.validateUsing(listExamsValidator, {
       data: request.qs(),
     })
 
@@ -22,6 +22,9 @@ export default class ExamAuthoringsController {
       })
       .if(lessonRelatedId, (query) => {
         query.where('lesson_related_id', lessonRelatedId!)
+      })
+      .if(authorId, (query) => {
+        query.where('user_id', authorId!)
       })
       .preload('author')
       .orderBy('created_at', 'desc')
@@ -131,9 +134,10 @@ export default class ExamAuthoringsController {
   /**
    * Delete record
    */
-  async destroy({ params }: HttpContext) {
+  async destroy({ params, userId, response }: HttpContext) {
     const exam = await Exam.find(params.id)
-    if (!exam) return { error: 'Exam not found' }
+    if (!exam) return response.notFound({ error: 'Exam not found' })
+    if (exam.userId !== userId) return response.forbidden({ error: 'You can only delete your own exams' })
     await exam.delete()
     return { message: 'Exam ' + exam.id + ' deleted successfully' }
   }
