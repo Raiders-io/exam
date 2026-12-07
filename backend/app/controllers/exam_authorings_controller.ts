@@ -10,7 +10,13 @@ export default class ExamAuthoringsController {
    * Display a list of resource
    */
   async index({ request }: HttpContext) {
-    const { page = 1, limit = 10, q = '', lesson_related_id: lessonRelatedId, author_id: authorId } = await request.validateUsing(listExamsValidator, {
+    const {
+      page = 1,
+      limit = 10,
+      q = '',
+      lesson_related_id: lessonRelatedId,
+      author_id: authorId,
+    } = await request.validateUsing(listExamsValidator, {
       data: request.qs(),
     })
 
@@ -89,15 +95,15 @@ export default class ExamAuthoringsController {
 
     // Reload exam with questions
     await exam.load('questions')
-    publish("exam-created-stream", {
-      type: "exam.created",
+    publish('exam-created-stream', {
+      type: 'exam.created',
       payload: {
         examId: exam.id,
         examTitle: exam.title,
         examCreationDate: new Date().toISOString(),
         authorId: userId,
         relatedLesson: exam.lessonRelatedId,
-      }
+      },
     })
     return exam
   }
@@ -137,7 +143,8 @@ export default class ExamAuthoringsController {
   async destroy({ params, userId, response }: HttpContext) {
     const exam = await Exam.find(params.id)
     if (!exam) return response.notFound({ error: 'Exam not found' })
-    if (exam.userId !== userId) return response.forbidden({ error: 'You can only delete your own exams' })
+    if (exam.userId !== userId)
+      return response.forbidden({ error: 'You can only delete your own exams' })
     await exam.delete()
     return { message: 'Exam ' + exam.id + ' deleted successfully' }
   }

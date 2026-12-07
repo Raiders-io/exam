@@ -2,8 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Question from '#models/question'
 import { createQuestionValidator, updateQuestionValidator } from '#validators/question'
 import { validateCFunctionSources } from '#services/c_function_evaluator'
-import { publish } from "@yosone/broker"
-
+import { publish } from '@yosone/broker'
 
 export default class QuestionsController {
   /**
@@ -22,9 +21,7 @@ export default class QuestionsController {
 
     if (body.questionType === 'C_FUNCTION') {
       if (!body.starterCode || !body.referenceCode) {
-        throw new Error(
-          'C function question requires main code and reference function code'
-        )
+        throw new Error('C function question requires main code and reference function code')
       }
       await validateCFunctionSources(body.starterCode, body.referenceCode)
     }
@@ -39,12 +36,12 @@ export default class QuestionsController {
       description: body.description ?? null,
     })
 
-    publish("question-submitted-stream", {
-      type: "exam.question.submitted",
+    publish('question-submitted-stream', {
+      type: 'exam.question.submitted',
       payload: {
         questionId: question.id,
         submissionDate: new Date().toISOString(),
-      }
+      },
     })
     return question
   }
@@ -52,22 +49,18 @@ export default class QuestionsController {
   /**
    * Show individual record
    */
-  async show({ params }: HttpContext)
-  {
+  async show({ params }: HttpContext) {
     const question = await Question.find(params.id)
-    if (!question)
-      return { error: "Question not found" }
+    if (!question) return { error: 'Question not found' }
     return question
   }
 
   /**
    * Handle form submission for the edit action
    */
-  async update({ params, request }: HttpContext)
-  {
+  async update({ params, request }: HttpContext) {
     const question = await Question.find(params.id)
-    if (!question)
-      return { error: "Question not found" }
+    if (!question) return { error: 'Question not found' }
 
     const body = await request.validateUsing(updateQuestionValidator)
 
@@ -82,9 +75,7 @@ export default class QuestionsController {
     const nextQuestionType = body.questionType ?? question.questionType
     if (nextQuestionType === 'C_FUNCTION') {
       if (!question.starterCode || !question.referenceCode) {
-        throw new Error(
-          'C function question requires main code and reference function code'
-        )
+        throw new Error('C function question requires main code and reference function code')
       }
       await validateCFunctionSources(question.starterCode, question.referenceCode)
     }
@@ -98,16 +89,15 @@ export default class QuestionsController {
    */
   async destroy({ params }: HttpContext) {
     const question = await Question.find(params.id)
-    if (!question)
-      return { error: "Question not found" }
+    if (!question) return { error: 'Question not found' }
 
     await question.delete()
-    publish("question-deleted-stream", {
-      type: "exam.question.deleted",
+    publish('question-deleted-stream', {
+      type: 'exam.question.deleted',
       payload: {
         questionId: question.id,
         submissionDate: new Date().toISOString(),
-      }
+      },
     })
     return { message: `Question ${params.id} deleted successfully` }
   }
