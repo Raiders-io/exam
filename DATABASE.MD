@@ -103,70 +103,70 @@ erDiagram
 
 Stores user account information.
 
-| Column | Description |
-|---|---|
-| `id` | Unique user identifier (primary key). |
-| `full_name` | User's full name. |
-| `email` | User's email address (unique). |
-| `password` | Hashed password. |
-| `created_at`, `updated_at` | Account timestamps. |
+| Column                     | Description                           |
+| -------------------------- | ------------------------------------- |
+| `id`                       | Unique user identifier (primary key). |
+| `full_name`                | User's full name.                     |
+| `email`                    | User's email address (unique).        |
+| `password`                 | Hashed password.                      |
+| `created_at`, `updated_at` | Account timestamps.                   |
 
 ### 2. `auth_access_tokens`
 
 Stores authentication access tokens associated with users.
 
-| Column | Description |
-|---|---|
-| `id` | Token identifier (primary key). |
-| `tokenable_id` | References the associated user. |
-| `type` | Token type. |
-| `name` | Optional token name. |
-| `hash` | Token hash. |
-| `abilities` | Token permissions. |
-| `created_at`, `updated_at` | Record timestamps. |
+| Column                       | Description                             |
+| ---------------------------- | --------------------------------------- |
+| `id`                         | Token identifier (primary key).         |
+| `tokenable_id`               | References the associated user.         |
+| `type`                       | Token type.                             |
+| `name`                       | Optional token name.                    |
+| `hash`                       | Token hash.                             |
+| `abilities`                  | Token permissions.                      |
+| `created_at`, `updated_at`   | Record timestamps.                      |
 | `last_used_at`, `expires_at` | Token usage and expiration information. |
 
 ### 3. `questions`
 
 Stores the questions available for exams.
 
-| Column | Description |
-|---|---|
-| `id` | Unique question identifier (primary key). |
-| `title` | Question title. |
-| `question_type` | Question type (`DEFAULT`, `MCQ`, `TEXT`, or `C_FUNCTION`). |
-| `good_answers` | JSON data containing correct answers. |
-| `bad_answers` | JSON data containing incorrect answers. |
-| `starter_code` | Optional starter code for programming questions. |
-| `reference_code` | Optional reference code. |
-| `created_at`, `updated_at` | Record timestamps. |
+| Column                     | Description                                                |
+| -------------------------- | ---------------------------------------------------------- |
+| `id`                       | Unique question identifier (primary key).                  |
+| `title`                    | Question title.                                            |
+| `question_type`            | Question type (`DEFAULT`, `MCQ`, `TEXT`, or `C_FUNCTION`). |
+| `good_answers`             | JSON data containing correct answers.                      |
+| `bad_answers`              | JSON data containing incorrect answers.                    |
+| `starter_code`             | Optional starter code for programming questions.           |
+| `reference_code`           | Optional reference code.                                   |
+| `created_at`, `updated_at` | Record timestamps.                                         |
 
 ### 4. `exams`
 
 Stores exam definitions.
 
-| Column | Description |
-|---|---|
-| `id` | Unique exam identifier (primary key). |
-| `title` | Exam title. |
-| `description` | Optional exam description. |
-| `lesson_related_id` | Optional identifier for a related lesson. |
-| `user_id` | Identifier of the associated user. |
-| `questions` | Optional JSON representation of questions. |
-| `created_at`, `updated_at` | Record timestamps. |
+| Column                     | Description                                |
+| -------------------------- | ------------------------------------------ |
+| `id`                       | Unique exam identifier (primary key).      |
+| `title`                    | Exam title.                                |
+| `description`              | Optional exam description.                 |
+| `lesson_related_id`        | Optional identifier for a related lesson.  |
+| `user_id`                  | Identifier of the associated user.         |
+| `questions`                | Optional JSON representation of questions. |
+| `created_at`, `updated_at` | Record timestamps.                         |
 
 ### 5. `exams_questions`
 
 Junction table connecting exams and questions.
 
-| Column | Description |
-|---|---|
-| `id` | Unique association identifier (primary key). |
-| `exam_id` | References an exam. |
-| `question_id` | References a question. |
-| `position` | Question order within the exam. |
-| `points` | Optional number of points assigned to the question. |
-| `created_at`, `updated_at` | Record timestamps. |
+| Column                     | Description                                         |
+| -------------------------- | --------------------------------------------------- |
+| `id`                       | Unique association identifier (primary key).        |
+| `exam_id`                  | References an exam.                                 |
+| `question_id`              | References a question.                              |
+| `position`                 | Question order within the exam.                     |
+| `points`                   | Optional number of points assigned to the question. |
+| `created_at`, `updated_at` | Record timestamps.                                  |
 
 The combination of `exam_id` and `question_id` is unique, preventing the same question from being added to an exam more than once.
 
@@ -174,50 +174,50 @@ The combination of `exam_id` and `question_id` is unique, preventing the same qu
 
 Stores individual exam attempts made by users.
 
-| Column | Description |
-|---|---|
-| `id` | Unique exam attempt identifier (primary key). |
-| `user_id` | References the user taking the exam. |
-| `exam_id` | References the exam being taken. |
-| `started_at` | Start timestamp. |
-| `completed_at` | Optional completion timestamp. |
-| `score` | Optional score obtained. |
-| `total_points` | Optional maximum score. |
-| `status` | Attempt status (`draft`, `submitted`, or `graded`). |
-| `created_at`, `updated_at` | Record timestamps. |
+| Column                     | Description                                         |
+| -------------------------- | --------------------------------------------------- |
+| `id`                       | Unique exam attempt identifier (primary key).       |
+| `user_id`                  | References the user taking the exam.                |
+| `exam_id`                  | References the exam being taken.                    |
+| `started_at`               | Start timestamp.                                    |
+| `completed_at`             | Optional completion timestamp.                      |
+| `score`                    | Optional score obtained.                            |
+| `total_points`             | Optional maximum score.                             |
+| `status`                   | Attempt status (`draft`, `submitted`, or `graded`). |
+| `created_at`, `updated_at` | Record timestamps.                                  |
 
 ### 7. `exam_paper_answers`
 
 Stores answers submitted during an exam attempt.
 
-| Column | Description |
-|---|---|
-| `id` | Unique answer identifier (primary key). |
-| `exam_paper_id` | References the exam attempt. |
-| `exams_question_id` | References the question associated with the exam. |
-| `answer` | Answer provided by the user. |
-| `is_correct` | Indicates whether the answer is correct, when known. |
-| `created_at`, `updated_at` | Record timestamps. |
+| Column                     | Description                                          |
+| -------------------------- | ---------------------------------------------------- |
+| `id`                       | Unique answer identifier (primary key).              |
+| `exam_paper_id`            | References the exam attempt.                         |
+| `exams_question_id`        | References the question associated with the exam.    |
+| `answer`                   | Answer provided by the user.                         |
+| `is_correct`               | Indicates whether the answer is correct, when known. |
+| `created_at`, `updated_at` | Record timestamps.                                   |
 
 ## Relationships
 
-| Relationship | Description |
-|---|---|
-| `users` → `auth_access_tokens` | A user can have multiple access tokens. |
-| `users` → `exam_papers` | A user can have multiple exam attempts. |
-| `exams` → `exam_papers` | An exam can have multiple attempts. |
-| `exams` → `exams_questions` | An exam can contain multiple questions. |
-| `questions` → `exams_questions` | A question can belong to multiple exams. |
-| `exam_papers` → `exam_paper_answers` | An attempt can contain multiple answers. |
+| Relationship                             | Description                                    |
+| ---------------------------------------- | ---------------------------------------------- |
+| `users` → `auth_access_tokens`           | A user can have multiple access tokens.        |
+| `users` → `exam_papers`                  | A user can have multiple exam attempts.        |
+| `exams` → `exam_papers`                  | An exam can have multiple attempts.            |
+| `exams` → `exams_questions`              | An exam can contain multiple questions.        |
+| `questions` → `exams_questions`          | A question can belong to multiple exams.       |
+| `exam_papers` → `exam_paper_answers`     | An attempt can contain multiple answers.       |
 | `exams_questions` → `exam_paper_answers` | An answer refers to a question within an exam. |
 
 ## Key Legend
 
-| Symbol | Meaning |
-|---|---|
-| `PK` | Primary key |
-| `FK` | Foreign key |
-| `UK` | Unique key |
+| Symbol     | Meaning                  |
+| ---------- | ------------------------ |
+| `PK`       | Primary key              |
+| `FK`       | Foreign key              |
+| `UK`       | Unique key               |
 | `\|\|--o{` | One-to-many relationship |
 
 ## Notes and Considerations
