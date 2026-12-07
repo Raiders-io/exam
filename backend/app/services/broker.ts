@@ -1,7 +1,7 @@
 import { Broker } from '@yosone/broker'
 import { consume } from '@yosone/broker'
 import { LOGLEVEL } from '@yosone/broker'
-import type { QuestionDeletedEvent, QuestionSubmittedEvent } from '#services/exam_event_contracts'
+import type { AuthUserDeletedEvent, QuestionDeletedEvent, QuestionSubmittedEvent } from '#services/exam_event_contracts'
 import type { ExamCreatedEvent } from '#services/exam_event_contracts'
 import { EXAM_PAPER_SUBMITTED_STREAM } from '#services/exam_event_contracts'
 
@@ -34,6 +34,12 @@ export const initBroker = () => {
     .on('exam.paper.submitted', async (event) => {
       console.log('Received event: ' + event.type)
       console.log('Payload: ' + JSON.stringify(event.payload))
+    })
+    .start()
+
+  consume('auth.events')
+    .on('auth.user.deleted', async (event: AuthUserDeletedEvent) => {
+      console.log('Received event: ' + event.type)
     })
     .start()
 }

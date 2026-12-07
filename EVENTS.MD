@@ -1,10 +1,17 @@
 # Events for the message broker service
 
-Events followed :
+## Important informations
 
-- none
+- group: `exam-service`
+- consumer: `exam-service-consumer`
+- stream : `exam.events`
+- events types naming convention : `exam.<type>`
 
-Events created :
+## Events followed
+
+- `auth.user.deleted`
+
+## Events created
 
 - `exam.question.submitted`
 - `exam.question.deleted`

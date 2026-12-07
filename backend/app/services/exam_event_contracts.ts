@@ -6,7 +6,7 @@ export interface QuestionSubmittedEvent extends ApiEvent<{
     questionId: string
     submissionDate: string
   }
-}> {}
+}> { }
 
 export interface QuestionDeletedEvent extends ApiEvent<{
   type: 'exam.question.deleted'
@@ -14,7 +14,7 @@ export interface QuestionDeletedEvent extends ApiEvent<{
     questionId: string
     submissionDate: string
   }
-}> {}
+}> { }
 
 export interface ExamCreatedEvent extends ApiEvent<{
   type: 'exam.created'
@@ -25,7 +25,7 @@ export interface ExamCreatedEvent extends ApiEvent<{
     authorId: string
     relatedLesson: string | null
   }
-}> {}
+}> { }
 
 export const EXAM_PAPER_SUBMITTED_STREAM = 'exam-paper-submitted-stream'
 
@@ -42,3 +42,10 @@ export interface ExamPaperSubmittedEvent extends ApiEvent<{
 }> {
   type: 'exam.paper.submitted'
 }
+
+export interface AuthUserDeletedEvent extends ApiEvent<{
+  type: 'auth.user.deleted'
+  payload: {
+    userId: string
+  }
+}> { }
