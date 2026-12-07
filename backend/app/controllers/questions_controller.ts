@@ -2,7 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Question from '#models/question'
 import { createQuestionValidator, updateQuestionValidator } from '#validators/question'
 import { validateCFunctionSources } from '#services/c_function_evaluator'
-import { publish } from '@yosone/broker'
+import { publishQuestionDeleted, publishQuestionSubmitted } from '#services/exam_events'
 
 export default class QuestionsController {
   /**
@@ -44,13 +44,7 @@ export default class QuestionsController {
       description: body.description ?? null,
     })
 
-    publish('question-submitted-stream', {
-      type: 'exam.question.submitted',
-      payload: {
-        questionId: question.id,
-        submissionDate: new Date().toISOString(),
-      },
-    })
+    publishQuestionSubmitted(question)
     return question
   }
 
@@ -107,14 +101,9 @@ export default class QuestionsController {
     const question = await Question.find(params.id)
     if (!question) return { error: 'Question not found' }
 
+    const snapshot = question
     await question.delete()
-    publish('question-deleted-stream', {
-      type: 'exam.question.deleted',
-      payload: {
-        questionId: question.id,
-        submissionDate: new Date().toISOString(),
-      },
-    })
+    publishQuestionDeleted(snapshot)
     return { message: `Question ${params.id} deleted successfully` }
   }
 }

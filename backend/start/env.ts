@@ -25,4 +25,10 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   // Session
   SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),
+
+  // Broker / Redis
+  REDIS_HOST: Env.schema.string(),
+  REDIS_PORT: Env.schema.number(),
+  CONSUMER_GROUP: Env.schema.string(),
+  CONSUMER_NAME: Env.schema.string(),
 })

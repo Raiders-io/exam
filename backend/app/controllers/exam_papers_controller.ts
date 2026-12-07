@@ -7,11 +7,11 @@ import ExamsQuestion from '#models/exams_question'
 import type Question from '#models/question'
 import { createExamPaperValidator, updateExamPaperValidator } from '#validators/exam_paper'
 import { compareCFunctionOutputs } from '#services/c_function_evaluator'
-import { publish } from '@yosone/broker'
 import {
-  EXAM_PAPER_SUBMITTED_STREAM,
-  type ExamPaperSubmittedEvent,
-} from '#services/exam_event_contracts'
+  publishExamPaperDeleted,
+  publishExamPaperStarted,
+  publishExamPaperSubmitted,
+} from '#services/exam_events'
 
 export default class ExamPapersController {
   /**
@@ -65,6 +65,14 @@ export default class ExamPapersController {
         isCorrect: null,
       })
     }
+
+    await examPaper.load('exam', (q) => {
+      q.preload('examsQuestions', (eq) => {
+        eq.preload('question').orderBy('position', 'asc')
+      })
+    })
+    await examPaper.load('answers')
+    publishExamPaperStarted(examPaper)
 
     return { id: examPaper.id, status: examPaper.status }
   }
@@ -188,21 +196,19 @@ export default class ExamPapersController {
       examPaper.completedAt = completedAt
       await examPaper.save()
 
-      const event: ExamPaperSubmittedEvent = {
-        type: 'exam.paper.submitted',
-        payload: {
-          examPaperId: examPaper.id,
-          examId: examPaper.examId,
-          examTitle: examPaper.exam?.title ?? 'Untitled exam',
-          lessonRelatedId: examPaper.exam?.lessonRelatedId ?? null,
-          completedAt: completedAt.toISO() ?? completedAt.toJSDate().toISOString(),
-          studentId: authenticatedUserId,
-          scorePercent,
-          earnedPoints: score,
-          totalPoints,
-        },
-      }
-      publish(EXAM_PAPER_SUBMITTED_STREAM, event)
+      // Reload full data for the event payload
+      await examPaper.load('exam', (q) => {
+        q.preload('examsQuestions', (eq) => {
+          eq.preload('question').orderBy('position', 'asc')
+        })
+      })
+      await examPaper.load('answers')
+
+      publishExamPaperSubmitted(examPaper, {
+        scorePercent,
+        earnedPoints: score,
+        totalPoints,
+      })
     }
     return {
       success: true,
@@ -222,6 +228,12 @@ export default class ExamPapersController {
     const examPaper = await ExamPaper.query()
       .where('id', params.id)
       .where('user_id', authenticatedUserId)
+      .preload('exam', (q) => {
+        q.preload('examsQuestions', (eq) => {
+          eq.preload('question').orderBy('position', 'asc')
+        })
+      })
+      .preload('answers')
       .first()
 
     if (!examPaper) {
@@ -229,6 +241,7 @@ export default class ExamPapersController {
     }
 
     await examPaper.delete()
+    publishExamPaperDeleted(examPaper, authenticatedUserId ?? null)
     return { success: true }
   }
 
@@ -264,22 +277,20 @@ export default class ExamPapersController {
       )
     }
 
+    // TEXT: compare normalized strings
     if (questionType === 'TEXT') {
-      // For text answers, do case-insensitive comparison
-      return goodAnswers.some(
-        (answer) => answer.toLowerCase().trim() === userAnswer.toLowerCase().trim()
-      )
+      const normalizedAnswer = userAnswer.trim().toLowerCase()
+      return goodAnswers.some((answer) => answer.trim().toLowerCase() === normalizedAnswer)
     }
 
     if (questionType === 'C_FUNCTION') {
       if (!question.starterCode || !question.referenceCode) {
-        throw new Error('C function question is missing its source code')
+        return false
       }
-
       return compareCFunctionOutputs(question.starterCode, userAnswer, question.referenceCode)
     }
 
-    // DEFAULT question type
-    return goodAnswers.includes(userAnswer.trim())
+    // DEFAULT: exact match
+    return goodAnswers.includes(userAnswer)
   }
 }

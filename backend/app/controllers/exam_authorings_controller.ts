@@ -1,9 +1,13 @@
 import Exam from '#models/exam'
 import Question from '#models/question'
 import type { HttpContext } from '@adonisjs/core/http'
-import { createExamValidator, listExamsValidator } from '#validators/exam'
+import {
+  createExamValidator,
+  listExamsByAuthorValidator,
+  listExamsValidator,
+} from '#validators/exam'
 import { randomUUID } from 'node:crypto'
-import { publish } from '@yosone/broker'
+import { publishExamCreated, publishExamDeleted } from '#services/exam_events'
 
 export default class ExamAuthoringsController {
   /**
@@ -31,6 +35,50 @@ export default class ExamAuthoringsController {
       })
       .if(authorId, (query) => {
         query.where('user_id', authorId!)
+      })
+      .preload('author')
+      .orderBy('created_at', 'desc')
+      .paginate(page, limit)
+
+    return {
+      data: exams.all().map((exam) => ({
+        id: exam.id,
+        title: exam.title,
+        description: exam.description,
+        createdAt: exam.createdAt?.toISO() ?? null,
+        updatedAt: exam.updatedAt?.toISO() ?? null,
+        authorId: exam.userId,
+        authorNickname: exam.author?.fullName ?? null,
+        lessonRelatedId: exam.lessonRelatedId,
+        tags: exam.tags ?? [],
+      })),
+      meta: {
+        total: exams.getMeta().total,
+        page,
+        limit,
+      },
+    }
+  }
+
+  /**
+   * List exams by author (paginated)
+   */
+  async byAuthor({ params, request }: HttpContext) {
+    const {
+      page = 1,
+      limit = 10,
+      q = '',
+      params: { authorId },
+    } = await request.validateUsing(listExamsByAuthorValidator, {
+      data: { ...request.qs(), params },
+    })
+
+    const exams = await Exam.query()
+      .where('user_id', authorId)
+      .if(q.length > 0, (query) => {
+        query.where((builder) => {
+          builder.whereILike('title', `%${q}%`).orWhereILike('description', `%${q}%`)
+        })
       })
       .preload('author')
       .orderBy('created_at', 'desc')
@@ -93,18 +141,12 @@ export default class ExamAuthoringsController {
       }
     }
 
-    // Reload exam with questions
-    await exam.load('questions')
-    publish('exam-created-stream', {
-      type: 'exam.created',
-      payload: {
-        examId: exam.id,
-        examTitle: exam.title,
-        examCreationDate: new Date().toISOString(),
-        authorId: userId,
-        relatedLesson: exam.lessonRelatedId,
-      },
+    // Reload exam with questions (and question details) for the event payload
+    await exam.load('examsQuestions', (q) => {
+      q.preload('question').orderBy('position', 'asc')
     })
+
+    publishExamCreated(exam)
     return exam
   }
 
@@ -141,11 +183,18 @@ export default class ExamAuthoringsController {
    * Delete record
    */
   async destroy({ params, userId, response }: HttpContext) {
-    const exam = await Exam.find(params.id)
+    const exam = await Exam.query()
+      .where('id', params.id)
+      .preload('examsQuestions', (q) => {
+        q.preload('question').orderBy('position', 'asc')
+      })
+      .first()
     if (!exam) return response.notFound({ error: 'Exam not found' })
     if (exam.userId !== userId)
       return response.forbidden({ error: 'You can only delete your own exams' })
+
     await exam.delete()
+    publishExamDeleted(exam, userId ?? null)
     return { message: 'Exam ' + exam.id + ' deleted successfully' }
   }
 }
