@@ -3,8 +3,4 @@
  * DO NOT EDIT manually
  */
 
-import ExamEvents from '#events/examEvents'
-
-export const events = {
-  ExamEvents: ExamEvents,
-}
+export const events = {}
