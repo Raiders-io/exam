@@ -136,21 +136,29 @@ async function compile(sourcePath: string, outputPath: string): Promise<void> {
     )
   }
 
-  await execFileAsync(
-    'clang',
-    [
-      '--target=wasm32-wasip1',
-      `--sysroot=${wasiPaths.root}`,
-      `-isystem${wasiPaths.include}`,
-      '-Wall',
-      '-Wextra',
-      '-Werror',
-      sourcePath,
-      '-o',
-      outputPath,
-    ],
-    { timeout: TIMEOUT_MS, maxBuffer: 1024 * 1024 }
-  )
+  try {
+    await execFileAsync(
+      'clang',
+      [
+        '--target=wasm32-wasip1',
+        `--sysroot=${wasiPaths.root}`,
+        `-isystem${wasiPaths.include}`,
+        '-Wall',
+        '-Wextra',
+        '-Werror',
+        sourcePath,
+        '-o',
+        outputPath,
+      ],
+      { timeout: TIMEOUT_MS, maxBuffer: 1024 * 1024 }
+    )
+  } catch (error) {
+    const err = error as { stderr?: string; stdout?: string; message?: string }
+    const details = (err.stderr || err.stdout || err.message || 'Compilation failed')
+      .toString()
+      .trim()
+    throw new Error(details || 'Compilation failed')
+  }
   const compiledModule = new wasmApi.Module(await readFile(outputPath))
   const disallowedImports = wasmApi.Module.imports(compiledModule).filter(
     (entry) => entry.module !== WASI_MODULE || !ALLOWED_WASI_IMPORTS.has(entry.name)

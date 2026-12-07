@@ -16,14 +16,22 @@ export default class QuestionsController {
   /**
    * Handle form submission for the create action
    */
-  async store({ request }: HttpContext) {
+  async store({ request, response }: HttpContext) {
     const body = await request.validateUsing(createQuestionValidator)
 
     if (body.questionType === 'C_FUNCTION') {
       if (!body.starterCode || !body.referenceCode) {
-        throw new Error('C function question requires main code and reference function code')
+        return response.badRequest({
+          error: 'C function question requires main code and reference function code',
+        })
       }
-      await validateCFunctionSources(body.starterCode, body.referenceCode)
+      try {
+        await validateCFunctionSources(body.starterCode, body.referenceCode)
+      } catch (error) {
+        return response.badRequest({
+          error: error instanceof Error ? error.message : 'C function compilation failed',
+        })
+      }
     }
 
     const question = await Question.create({
@@ -58,9 +66,9 @@ export default class QuestionsController {
   /**
    * Handle form submission for the edit action
    */
-  async update({ params, request }: HttpContext) {
+  async update({ params, request, response }: HttpContext) {
     const question = await Question.find(params.id)
-    if (!question) return { error: 'Question not found' }
+    if (!question) return response.notFound({ error: 'Question not found' })
 
     const body = await request.validateUsing(updateQuestionValidator)
 
@@ -75,9 +83,17 @@ export default class QuestionsController {
     const nextQuestionType = body.questionType ?? question.questionType
     if (nextQuestionType === 'C_FUNCTION') {
       if (!question.starterCode || !question.referenceCode) {
-        throw new Error('C function question requires main code and reference function code')
+        return response.badRequest({
+          error: 'C function question requires main code and reference function code',
+        })
       }
-      await validateCFunctionSources(question.starterCode, question.referenceCode)
+      try {
+        await validateCFunctionSources(question.starterCode, question.referenceCode)
+      } catch (error) {
+        return response.badRequest({
+          error: error instanceof Error ? error.message : 'C function compilation failed',
+        })
+      }
     }
 
     await question.save()
