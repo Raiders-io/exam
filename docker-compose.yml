@@ -24,8 +24,10 @@ services:
       APP_URL: ${APP_URL}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       SESSION_DRIVER: ${SESSION_DRIVER}
-      REDIS_URL: ${REDIS_HOST}
+      REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
+      CONSUMER_GROUP: ${CONSUMER_GROUP}
+      CONSUMER_NAME: ${CONSUMER_NAME}
     networks:
       - default-network
       - api-network
