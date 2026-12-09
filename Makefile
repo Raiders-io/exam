@@ -13,6 +13,10 @@ RESET = \033[0m
 
 all: up
 
+build: env
+	@printf '$(INFO)==> Building images$(RESET)\n'
+	@$(COMPOSE) build
+
 network:
 	@printf '$(INFO)==> Generating networks $(RESET)\n'
 	@docker network inspect api-network >/dev/null 2>&1 || docker network create --internal api-network
@@ -30,7 +34,7 @@ env-force:
 
 up: network env
 	@printf '$(INFO)==> Starting services$(RESET)\n'
-	@$(COMPOSE) up -d --build --remove-orphans
+	@$(COMPOSE) up -d --remove-orphans
 
 status:
 	@docker images $(BUILT_IMAGES)
