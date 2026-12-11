@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { Worker } from 'node:worker_threads'
@@ -8,6 +9,10 @@ import { Worker } from 'node:worker_threads'
 const execFileAsync = promisify(execFile)
 const MAX_SOURCE_LENGTH = 100_000
 const TIMEOUT_MS = 2_000
+const MAX_CONCURRENCY = Math.max(1, Math.min(availableParallelism(), 8))
+const MAX_QUEUE = 50
+const QUEUE_WAIT_TIMEOUT_MS = 10_000
+const REFERENCE_CACHE_MAX = 128
 const WASI_SYSROOT_CANDIDATES = [
   {
     root: '/usr/share/wasi-sysroot',
@@ -44,6 +49,86 @@ const wasmApi = (
 ).WebAssembly
 
 type WasmWorkerResult = { output: string } | { error: string }
+
+export class CFunctionEvaluatorBusyError extends Error {}
+
+let activeEvaluations = 0
+const evaluationWaiters: Array<() => void> = []
+
+async function acquireEvaluationSlot(): Promise<void> {
+  if (activeEvaluations < MAX_CONCURRENCY) {
+    activeEvaluations++
+    return
+  }
+  if (evaluationWaiters.length >= MAX_QUEUE) {
+    throw new CFunctionEvaluatorBusyError('C function evaluator queue is full, please retry later')
+  }
+  await new Promise<void>((resolve, reject) => {
+    const wake = () => {
+      clearTimeout(timer)
+      resolve()
+    }
+    const timer = setTimeout(() => {
+      const index = evaluationWaiters.indexOf(wake)
+      if (index !== -1) {
+        evaluationWaiters.splice(index, 1)
+      }
+      reject(
+        new CFunctionEvaluatorBusyError('C function evaluator queue timed out, please retry later')
+      )
+    }, QUEUE_WAIT_TIMEOUT_MS)
+    evaluationWaiters.push(wake)
+  })
+}
+
+function releaseEvaluationSlot(): void {
+  const wake = evaluationWaiters.shift()
+  if (wake) {
+    wake()
+  } else if (activeEvaluations > 0) {
+    activeEvaluations--
+  }
+}
+
+const referenceResultCache = new Map<string, string>()
+
+function referenceCacheKey(mainCode: string, referenceFunctionCode: string): string {
+  return createHash('sha256')
+    .update(mainCode)
+    .update('\u0000')
+    .update(referenceFunctionCode)
+    .digest('hex')
+}
+
+async function runReference(mainCode: string, referenceFunctionCode: string): Promise<string> {
+  const cacheKey = referenceCacheKey(mainCode, referenceFunctionCode)
+  const cached = referenceResultCache.get(cacheKey)
+  if (cached !== undefined) {
+    return cached
+  }
+
+  const directory = await mkdtemp(join(tmpdir(), 'exam-c-reference-'))
+  try {
+    const referenceSource = join(directory, 'reference.c')
+    const referenceWasm = join(directory, 'reference.wasm')
+    const referenceOutput = join(directory, 'reference.output')
+    await writeFile(referenceSource, `${mainCode}\n${referenceFunctionCode}`, 'utf8')
+    await compile(referenceSource, referenceWasm)
+    const referenceModule = await readFile(referenceWasm)
+    const result = normalizeOutput(await runWasm(referenceModule, referenceOutput))
+    referenceResultCache.delete(cacheKey)
+    referenceResultCache.set(cacheKey, result)
+    if (referenceResultCache.size > REFERENCE_CACHE_MAX) {
+      const oldestKey = referenceResultCache.keys().next().value
+      if (oldestKey !== undefined) {
+        referenceResultCache.delete(oldestKey)
+      }
+    }
+    return result
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+}
 
 const wasmWorker = `
   const { parentPort, workerData } = require('node:worker_threads')
@@ -211,7 +296,12 @@ export async function validateCFunctionSources(
 
   const directory = await mkdtemp(join(tmpdir(), 'exam-c-authoring-'))
   try {
-    await compileSources(directory, mainCode, referenceFunctionCode, 'reference')
+    await acquireEvaluationSlot()
+    try {
+      await compileSources(directory, mainCode, referenceFunctionCode, 'reference')
+    } finally {
+      releaseEvaluationSlot()
+    }
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
@@ -236,38 +326,34 @@ export async function compareCFunctionOutputs(
 
   const directory = await mkdtemp(join(tmpdir(), 'exam-c-function-'))
   try {
-    const userSource = join(directory, 'user.c')
-    const referenceSource = join(directory, 'reference.c')
-    const userWasm = join(directory, 'user.wasm')
-    const referenceWasm = join(directory, 'reference.wasm')
-    const userOutput = join(directory, 'user.output')
-    const referenceOutput = join(directory, 'reference.output')
-
-    await Promise.all([
-      writeFile(userSource, `${mainCode}\n${userFunctionCode}`, 'utf8'),
-      writeFile(referenceSource, `${mainCode}\n${referenceFunctionCode}`, 'utf8'),
-    ])
-
-    await compile(referenceSource, referenceWasm)
+    await acquireEvaluationSlot()
     try {
-      await compile(userSource, userWasm)
-    } catch {
-      return false
-    }
+      const referenceResult = await runReference(mainCode, referenceFunctionCode)
 
-    const [userModule, referenceModule] = await Promise.all([
-      readFile(userWasm),
-      readFile(referenceWasm),
-    ])
-    const referenceResult = normalizeOutput(await runWasm(referenceModule, referenceOutput))
-    let userResult: string
-    try {
-      userResult = normalizeOutput(await runWasm(userModule, userOutput))
-    } catch {
-      return false
-    }
+      const userSource = join(directory, 'user.c')
+      const userWasm = join(directory, 'user.wasm')
+      const userOutput = join(directory, 'user.output')
 
-    return userResult === referenceResult
+      await writeFile(userSource, `${mainCode}\n${userFunctionCode}`, 'utf8')
+
+      try {
+        await compile(userSource, userWasm)
+      } catch {
+        return false
+      }
+
+      const userModule = await readFile(userWasm)
+      let userResult: string
+      try {
+        userResult = normalizeOutput(await runWasm(userModule, userOutput))
+      } catch {
+        return false
+      }
+
+      return userResult === referenceResult
+    } finally {
+      releaseEvaluationSlot()
+    }
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
