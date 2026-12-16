@@ -37,8 +37,6 @@ services:
   postgresql:
     container_name: exam-postgres
     image: postgres:18.4-alpine3.23
-    # ports:
-    #   - "5432:5432" #TODO : Expose port only in dev mode, not in production
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
