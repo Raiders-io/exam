@@ -20,7 +20,6 @@ Events created :
 - `exam.paper.started`
 - `exam.paper.deleted`
 
-
 ## `exam.question.submitted`
 
 Published when a question is added to an exam.
@@ -97,8 +96,8 @@ payload :
 Published when a student starts an exam paper.
 
 {
-  "examPaper": {},
-  "startedAt": "<ISO 8601 timestamp>"
+"examPaper": {},
+"startedAt": "<ISO 8601 timestamp>"
 }
 
 ## `exam.paper.deleted`
@@ -106,9 +105,9 @@ Published when a student starts an exam paper.
 Published when an exam paper is deleted.
 
 {
-  "examPaper": {},
-  "deletedAt": "<ISO 8601 timestamp>",
-  "deletedBy": "<user UUID or null>"
+"examPaper": {},
+"deletedAt": "<ISO 8601 timestamp>",
+"deletedBy": "<user UUID or null>"
 }
 
 ## `exam.paper.submitted`

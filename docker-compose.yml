@@ -31,6 +31,8 @@ services:
     networks:
       - default-network
       - api-network
+      - monitoring-network
+    restart: always
 
   postgresql:
     container_name: exam-postgres
@@ -43,7 +45,7 @@ services:
       POSTGRES_DB: ${DB_DATABASE}
       POSTGRES_PORT: ${DB_PORT}
     volumes:
-      - postgresql-data:/var/lib/postgresql
+      - postgresql-data:/var/lib/postgresql/18/docker
     networks:
       - default-network
     healthcheck:
